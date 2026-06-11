@@ -1,0 +1,5 @@
+{
+  "$schema": "../../mediapress-core/packages/fields/config-schema.json",
+  "fields": [],
+  "fieldGroups": []
+}

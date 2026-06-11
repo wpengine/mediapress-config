@@ -1,0 +1,21 @@
+includes:
+  # sets up PHPStan for WP and stubs WP core
+  - vendor/szepeviktor/phpstan-wordpress/extension.neon
+
+parameters:
+  parallel:
+    maximumNumberOfProcesses: 1
+  # start at 0 and work up - https://phpstan.org/user-guide/rule-levels - aim for level 8
+  level: 0
+  # allows for PHP runtime changes before PHPStan runs
+  bootstrapFiles:
+  # paths to analyse
+  paths:
+    - plugin.php
+    - inc/
+  # directories to include without analysing
+  scanDirectories:
+    - vendor
+  # ignore specific errors that can't be fixed
+  ignoreErrors:
+    # - identifier: missingType.generics
