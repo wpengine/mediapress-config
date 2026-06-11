@@ -1,11 +1,11 @@
 {
-  "name": "bigbite/mediapress-config",
+  "name": "wpengine/mediapress-config",
   "description": "Configuration plugin for MediaPress",
   "type": "wordpress-plugin",
   "require": {},
   "require-dev": {
-    "bigbite/phpcs-config": "^2.0",
-    "phpcompatibility/php-compatibility": "^9.3",
+    "wp-coding-standards/wpcs": "^3.1",
+    "phpcompatibility/phpcompatibility-wp": "^2.1",
     "phpstan/phpstan": "^2.1",
     "phpunit/phpunit": "^9.6",
     "szepeviktor/phpstan-wordpress": "^2.0"

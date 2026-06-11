@@ -1,10 +1,10 @@
 <?php
 /**
  * Plugin Name:       MediaPress Config
- * Plugin URI:        https://bigbite.net
+ * Plugin URI:        https://wpengine.com
  * Description:       Configuration plugin for MediaPress.
- * Author:            Big Bite
- * Author URI:        https://bigbite.net
+ * Author:            WP Engine
+ * Author URI:        https://wpengine.com
  * Version:           1.0.0
  * Requires at least: 6.5
  * Requires PHP:      7.4

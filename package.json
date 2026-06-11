@@ -1,9 +1,9 @@
 {
-  "name": "@bigbite/mediapress-config",
+  "name": "@wpengine/mediapress-config",
   "description": "Configuration plugin for MediaPress",
   "version": "1.0.0",
-  "author": "Big Bite",
-  "homepage": "https://bigbite.net",
+  "author": "WP Engine",
+  "homepage": "https://wpengine.com",
   "keywords": [
     "wordpress",
     "plugin",
