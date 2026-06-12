@@ -79,6 +79,13 @@ class Init {
 			[],
 			$asset['version']
 		);
+
+		wp_enqueue_style(
+			'mediapress-config-shared',
+			Plugin::get_url() . '/build/shared.css',
+			[],
+			$asset['version'],
+		);
 	}
 
 	/**
@@ -102,6 +109,13 @@ class Init {
 			Plugin::get_url() . '/build/editor.css',
 			[],
 			$asset['version']
+		);
+
+		wp_enqueue_style(
+			'mediapress-config-shared',
+			Plugin::get_url() . '/build/shared.css',
+			[],
+			$asset['version'],
 		);
 	}
 
