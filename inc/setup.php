@@ -13,4 +13,6 @@ function setup(): void {
 	new Init();
 	new Register_Blocks();
 	new Settings();
+	new Image_Lazy_Load();
+	new Featured_Image_Preload();
 }
