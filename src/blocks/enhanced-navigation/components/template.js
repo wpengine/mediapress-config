@@ -42,7 +42,7 @@ export const enhancedMenuTemplate = [
 				'core/list-item',
 				{
 					className: '',
-					content: `<a href="/latest-news/">${__('News', 'mediapress-config')}</a>`,
+					content: `<a href="#">${__('Page Link One', 'mediapress-config')}</a>`,
 					style: {
 						border: {
 							top: {
@@ -74,7 +74,7 @@ export const enhancedMenuTemplate = [
 				'is-style-menu-expand has-contrast-color has-text-color has-link-color',
 			showContent: false,
 			open: false,
-			summary: __('Business', 'mediapress-config'),
+			summary: __('Expandable Menu One', 'mediapress-config'),
 			style: {
 				elements: {
 					link: {
@@ -122,7 +122,7 @@ export const enhancedMenuTemplate = [
 				'is-style-menu-expand has-contrast-color has-text-color has-link-color',
 			showContent: false,
 			open: false,
-			summary: __('Politics', 'mediapress-config'),
+			summary: __('Expandable Menu Two', 'mediapress-config'),
 			style: {
 				elements: {
 					link: {
@@ -170,7 +170,7 @@ export const enhancedMenuTemplate = [
 				'is-style-menu-expand has-contrast-color has-text-color has-link-color',
 			showContent: false,
 			open: false,
-			summary: __('Real Estate', 'mediapress-config'),
+			summary: __('Expandable Menu Three', 'mediapress-config'),
 			style: {
 				elements: {
 					link: {
@@ -218,7 +218,7 @@ export const enhancedMenuTemplate = [
 				'is-style-menu-expand has-contrast-color has-text-color has-link-color',
 			showContent: false,
 			open: false,
-			summary: __('World', 'mediapress-config'),
+			summary: __('Expandable Menu Four', 'mediapress-config'),
 			style: {
 				elements: {
 					link: {
@@ -279,7 +279,7 @@ export const enhancedMenuTemplate = [
 				'core/list-item',
 				{
 					className: '',
-					content: `<a href="/opinion">${__('Opinion', 'mediapress-config')}</a>`,
+					content: `<a href="#">${__('Page Link Two', 'mediapress-config')}</a>`,
 					style: {
 						border: {
 							top: {
@@ -306,7 +306,7 @@ export const enhancedMenuTemplate = [
 				'core/list-item',
 				{
 					className: '',
-					content: `<a href="/lists/">${__('Lists', 'mediapress-config')}</a>`,
+					content: `<a href="#">${__('Page Link Three', 'mediapress-config')}</a>`,
 					style: {
 						border: {
 							top: {
@@ -338,10 +338,7 @@ export const enhancedMenuTemplate = [
 				'is-style-menu-panel has-contrast-color has-text-color has-link-color',
 			showContent: false,
 			open: false,
-			summary: __(
-				'T: The New York Times Style Magazine',
-				'mediapress-config'
-			),
+			summary: __('Panel Menu One', 'mediapress-config'),
 			style: {
 				elements: {
 					link: {
@@ -362,7 +359,7 @@ export const enhancedMenuTemplate = [
 						'core/list-item',
 						{
 							className: 'is-style-menu-list-item-back',
-							content: `<a href="/">${__('Child Link One', 'mediapress-config')}</a>`,
+							content: `<a href="/">${__('Close Panel', 'mediapress-config')}</a>`,
 							style: {
 								spacing: {
 									blockGap: '0',
@@ -434,51 +431,6 @@ export const enhancedMenuTemplate = [
 						},
 					],
 				],
-			],
-		],
-	],
-	[
-		'core/list',
-		{
-			className: 'has-contrast-color has-text-color has-link-color',
-			style: {
-				elements: {
-					link: {
-						color: {
-							text: 'var:preset|color|contrast',
-						},
-					},
-				},
-			},
-			textColor: 'contrast',
-		},
-		[
-			[
-				'core/list-item',
-				{
-					className: '',
-					content: `<a href="/">${__('CEO Middle East', 'mediapress-config')}</a>`,
-					style: {
-						border: {
-							top: {
-								color: 'var:preset|color|shade-1',
-								width: '1px',
-							},
-						},
-						spacing: {
-							blockGap: '0',
-							padding: {
-								top: 'var:preset|spacing|small',
-								bottom: 'var:preset|spacing|small',
-								left: 'var:preset|spacing|small',
-								right: 'var:preset|spacing|small',
-							},
-						},
-						typography: {
-							fontWeight: '400',
-						},
-					},
-				},
 			],
 		],
 	],
@@ -600,13 +552,13 @@ export const enhancedMenuTemplate = [
 			[
 				'core/list-item',
 				{
-					content: `<a href="https://www.itp.com/terms">${__('Terms & Conditions', 'mediapress-config')}</a>`,
+					content: `<a href="/terms">${__('Terms & Conditions', 'mediapress-config')}</a>`,
 				},
 			],
 			[
 				'core/list-item',
 				{
-					content: `<a href="https://www.itp.com/privacy-policy">${__('Privacy Policy', 'mediapress-config')}</a>`,
+					content: `<a href="/privacy-policy">${__('Privacy Policy', 'mediapress-config')}</a>`,
 				},
 			],
 			[
