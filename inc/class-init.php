@@ -15,6 +15,16 @@ class Init {
 	public function __construct() {
 		add_action( 'wp_enqueue_scripts', [ $this, 'enqueue_frontend_assets' ] );
 		add_action( 'enqueue_block_editor_assets', [ $this, 'enqueue_block_editor_assets' ] );
+		add_filter( 'mediapress_theme_brand_logo_text', [ $this, 'brand_logo_text' ] );
+	}
+
+	/**
+	 * Override the mediapress-theme fallback brand text shown when no Site Logo is set.
+	 *
+	 * @param string $text The default brand text from the theme.
+	 */
+	public function brand_logo_text( string $text ): string {
+		return 'Newsroom';
 	}
 
 	/**

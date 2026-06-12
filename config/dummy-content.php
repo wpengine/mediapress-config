@@ -1,0 +1,368 @@
+<?php
+/**
+ * Declarative scaffolding data for `wp mediapress-config scaffold-content`.
+ *
+ * Edit freely — the CLI command treats this file as the source of truth and
+ * is idempotent (re-running won't duplicate categories/authors/posts that
+ * already exist with the same slug).
+ *
+ * Image seeds: posts use https://picsum.photos/seed/{seed}/{w}/{h};
+ * avatars use https://i.pravatar.cc/400?u={slug}.
+ */
+
+declare( strict_types = 1 );
+
+return [
+	'categories' => [
+		[ 'slug' => 'cover-story', 'name' => 'The Cover Story' ],
+		[ 'slug' => 'film',        'name' => 'Film' ],
+		[ 'slug' => 'television',  'name' => 'Television' ],
+		[ 'slug' => 'music',       'name' => 'Music' ],
+		[ 'slug' => 'books',       'name' => 'Books' ],
+		[ 'slug' => 'stage',       'name' => 'Stage' ],
+		[ 'slug' => 'style',       'name' => 'Style' ],
+		[ 'slug' => 'society',     'name' => 'Society' ],
+		[ 'slug' => 'opinion',     'name' => 'Opinion' ],
+		[ 'slug' => 'profile',     'name' => 'Profile' ],
+		[ 'slug' => 'scene',       'name' => 'Scene' ],
+		[ 'slug' => 'street',      'name' => 'Street' ],
+		[ 'slug' => 'portfolio',   'name' => 'Portfolio' ],
+		[ 'slug' => 'archive',     'name' => 'Archive' ],
+		[ 'slug' => 'longread',    'name' => 'The Longread' ],
+		[ 'slug' => 'reviews',     'name' => 'Reviews' ],
+		[ 'slug' => 'essay',       'name' => 'Essay' ],
+	],
+
+	'authors' => [
+		[
+			'slug'  => 'isadora-meacham',
+			'name'  => 'Isadora Meacham',
+			'title' => 'Culture Editor',
+		],
+		[
+			'slug'  => 'felix-oyelowo',
+			'name'  => 'Felix Oyelowo',
+			'title' => 'Senior Writer',
+		],
+		[
+			'slug'  => 'august-rowntree',
+			'name'  => 'August Rowntree',
+			'title' => 'Contributing Writer',
+		],
+		[
+			'slug'  => 'minna-jarvi',
+			'name'  => 'Minna Järvi',
+			'title' => 'Photographer',
+		],
+		[
+			'slug'  => 'delia-orr',
+			'name'  => 'Delia Orr',
+			'title' => 'On Cinema',
+		],
+		[
+			'slug'  => 'marcus-pemberton',
+			'name'  => 'Marcus Pemberton',
+			'title' => 'Society',
+		],
+		[
+			'slug'  => 'jo-adekunle',
+			'name'  => 'Jo Adekunle',
+			'title' => 'The Critic',
+		],
+		[
+			'slug'  => 'elena-kastoria',
+			'name'  => 'Elena Kastoria',
+			'title' => 'Music',
+		],
+		[
+			'slug'  => 'rosa-tremaine',
+			'name'  => 'Rosa Tremaine',
+			'title' => 'Staff Writer',
+		],
+		[
+			'slug'  => 'henrik-vass',
+			'name'  => 'Henrik Vass',
+			'title' => 'Books Editor',
+		],
+	],
+
+	'posts' => [
+		// === Cover stories ===
+		[
+			'slug'       => 'the-quiet-reinvention-of-cate-lindqvist',
+			'title'      => 'The Quiet Reinvention of Cate Lindqvist',
+			'excerpt'    => 'After a decade-long silence, the Swedish auteur returns with a four-hour meditation on memory, motherhood, and the cruelty of archives — and an unflinching conversation about what the wilderness taught her.',
+			'categories' => [ 'cover-story', 'film', 'profile' ],
+			'author'     => 'isadora-meacham',
+			'date'       => '-1 day',
+			'image_seed' => 'lindqvist',
+			'image_dims' => '1600/1000',
+		],
+		[
+			'slug'       => 'the-last-independent-cinema-on-8th-avenue',
+			'title'      => 'The last independent cinema on 8th Avenue, and the woman who runs it alone',
+			'excerpt'    => 'For thirty-six years, the Rialto has shown four films a day at a loss. Its owner has a plan, and two weeks to enact it.',
+			'categories' => [ 'cover-story', 'film' ],
+			'author'     => 'felix-oyelowo',
+			'date'       => '-2 days',
+			'image_seed' => 'rialto',
+			'image_dims' => '1600/1000',
+		],
+
+		// === The Longread ===
+		[
+			'slug'       => 'after-the-applause-vienna-state-opera',
+			'title'      => 'After the Applause: A Year Backstage at the Vienna State Opera',
+			'excerpt'    => 'A dresser, a baritone, a 19-year-old supernumerary, and the ghost of a former director walk into the same building every night at six. This is what they see.',
+			'categories' => [ 'cover-story', 'longread', 'stage' ],
+			'author'     => 'august-rowntree',
+			'date'       => '-3 days',
+			'image_seed' => 'opera',
+			'image_dims' => '1600/1200',
+			'image_caption' => 'Photographs by Minna Järvi',
+			'featured_quote' => 'By the third act, everyone is pretending. The audience pretends not to notice the wires. The singers pretend their knees do not hurt. And somewhere above the gilt ceiling, the theatre itself pretends it is not dying.',
+		],
+
+		// === "Also in the news" — Profile ===
+		[
+			'slug'       => 'the-composer-who-writes-scores-only-he-will-hear',
+			'title'      => 'The composer who writes scores only he will hear',
+			'excerpt'    => 'Pages of unplayed music, an empty studio in Marseille, and the small audience of one that finally listened.',
+			'categories' => [ 'profile', 'music' ],
+			'author'     => 'elena-kastoria',
+			'date'       => '-4 days',
+			'image_seed' => 'composer',
+			'image_dims' => '900/600',
+		],
+		[
+			'slug'       => 'jules-marchetti-wants-to-be-left-alone',
+			'title'      => 'Jules Marchetti wants to be left alone. So why did he agree to this?',
+			'excerpt'    => 'The reclusive director on his three-year exile, the difference between privacy and silence, and the conversation he never wanted to have.',
+			'categories' => [ 'profile', 'film' ],
+			'author'     => 'isadora-meacham',
+			'date'       => '-5 days',
+			'image_seed' => 'marchetti',
+			'image_dims' => '900/600',
+		],
+		[
+			'slug'       => 'three-nights-at-the-venice-biennale',
+			'title'      => 'Three nights at the Venice Biennale, and one long morning',
+			'excerpt'    => 'A field report from the year the Biennale tried to outrun itself, and the rooms that refused to move at all.',
+			'categories' => [ 'profile', 'essay' ],
+			'author'     => 'rosa-tremaine',
+			'date'       => '-6 days',
+			'image_seed' => 'venice',
+			'image_dims' => '900/600',
+		],
+		[
+			'slug'       => 'a-new-three-sisters-finds-comedy',
+			'title'      => 'A new \'Three Sisters\' finds comedy where others found only dust',
+			'excerpt'    => 'A young director, an older translation, and a Moscow audience that, against all expectations, laughed.',
+			'categories' => [ 'profile', 'stage' ],
+			'author'     => 'henrik-vass',
+			'date'       => '-7 days',
+			'image_seed' => 'sisters',
+			'image_dims' => '900/600',
+		],
+
+		// === Culture Desk · Reviews ===
+		[
+			'slug'       => 'ashlands-review',
+			'title'      => 'Ashlands',
+			'excerpt'    => 'A spare, elemental Western that insists on silence.',
+			'categories' => [ 'reviews', 'film' ],
+			'author'     => 'jo-adekunle',
+			'date'       => '-8 days',
+			'image_seed' => 'ashlands',
+			'image_dims' => '900/900',
+		],
+		[
+			'slug'       => 'the-private-life-of-martha-l',
+			'title'      => 'The Private Life of Martha L.',
+			'excerpt'    => 'The film of the year, and an interrogation of what documentary can still do.',
+			'categories' => [ 'reviews', 'film' ],
+			'author'     => 'jo-adekunle',
+			'date'       => '-9 days',
+			'image_seed' => 'martha',
+			'image_dims' => '900/900',
+		],
+		[
+			'slug'       => 'comet-review',
+			'title'      => 'Comet',
+			'excerpt'    => 'Handsome and earnest; you wish it trusted its images more.',
+			'categories' => [ 'reviews', 'film' ],
+			'author'     => 'felix-oyelowo',
+			'date'       => '-10 days',
+			'image_seed' => 'comet',
+			'image_dims' => '900/900',
+		],
+		[
+			'slug'       => 'our-lady-of-static',
+			'title'      => 'Our Lady of Static',
+			'excerpt'    => 'A small miracle shot on cameras older than its cast.',
+			'categories' => [ 'reviews', 'film' ],
+			'author'     => 'rosa-tremaine',
+			'date'       => '-11 days',
+			'image_seed' => 'static',
+			'image_dims' => '900/900',
+		],
+
+		// === Highlights ===
+		[
+			'slug'       => 'what-the-young-novelists-are-reading',
+			'title'      => 'What the young novelists are reading, and what they are pretending to read',
+			'excerpt'    => 'Authors like Sally Rooney, Rachel Cusk, and Ottessa Moshfegh dominate the "must-read" pile for aspiring writers. They provide modern blueprints for sharp, observant, first-person narratives.',
+			'categories' => [ 'books', 'essay' ],
+			'author'     => 'isadora-meacham',
+			'date'       => '-12 days',
+			'image_seed' => 'novelists',
+			'image_dims' => '1200/900',
+		],
+		[
+			'slug'       => 'prestige-shot-on-iphone-film',
+			'title'      => 'The \'prestige shot on iPhone\' film has quietly become its own genre',
+			'excerpt'    => 'Five films, three festivals, and a question nobody on set wants to answer.',
+			'categories' => [ 'film', 'essay' ],
+			'author'     => 'felix-oyelowo',
+			'date'       => '-13 days',
+			'image_seed' => 'iphone',
+			'image_dims' => '900/600',
+		],
+
+		// === Opinion ===
+		[
+			'slug'       => 'in-defence-of-the-three-hour-film',
+			'title'      => 'In defence of the three-hour film — and the audience that deserves it',
+			'excerpt'    => 'A column on patience, projection, and the slow rebellion against the second-screen edit.',
+			'categories' => [ 'opinion', 'film' ],
+			'author'     => 'delia-orr',
+			'date'       => '-14 days',
+			'image_seed' => 'three-hour',
+			'image_dims' => '600/600',
+		],
+		[
+			'slug'       => 'end-of-the-manhattan-dinner-party',
+			'title'      => 'The end of the Manhattan dinner party, and what replaced it',
+			'excerpt'    => 'On standing receptions, wine bars at 6.30, and the quiet death of the eight-top.',
+			'categories' => [ 'opinion', 'society' ],
+			'author'     => 'marcus-pemberton',
+			'date'       => '-15 days',
+			'image_seed' => 'dinner',
+			'image_dims' => '600/600',
+		],
+		[
+			'slug'       => 'why-we-keep-adapting-the-same-six-novels',
+			'title'      => 'Why we keep adapting the same six novels, badly',
+			'excerpt'    => 'Sixteen years, four studios, and a public domain shelf nobody on staff has read.',
+			'categories' => [ 'opinion', 'books' ],
+			'author'     => 'jo-adekunle',
+			'date'       => '-16 days',
+			'image_seed' => 'adapting',
+			'image_dims' => '600/600',
+		],
+		[
+			'slug'       => 'the-quiet-comeback-of-the-liner-note',
+			'title'      => 'The quiet comeback of the liner note, and the listeners who want it',
+			'excerpt'    => 'Why streaming is finally bringing back the thing it spent a decade burying.',
+			'categories' => [ 'opinion', 'music' ],
+			'author'     => 'elena-kastoria',
+			'date'       => '-17 days',
+			'image_seed' => 'liner',
+			'image_dims' => '600/600',
+		],
+
+		// === The Portfolio ===
+		[
+			'slug'       => 'backstage-at-the-garnier',
+			'title'      => 'Backstage at the Garnier, photographed over nine nights',
+			'excerpt'    => 'A photo essay from the wings of the Palais Garnier, between the calls and the curtain.',
+			'categories' => [ 'portfolio', 'stage' ],
+			'author'     => 'minna-jarvi',
+			'date'       => '-18 days',
+			'image_seed' => 'garnier',
+			'image_dims' => '1600/1000',
+		],
+		[
+			'slug'       => 'the-new-tokyo-arthouse',
+			'title'      => 'The new Tokyo arthouse',
+			'excerpt'    => 'Six rooms, two projectionists, and the small audience that built a movement.',
+			'categories' => [ 'scene', 'film' ],
+			'author'     => 'august-rowntree',
+			'date'       => '-19 days',
+			'image_seed' => 'tokyo',
+			'image_dims' => '900/600',
+		],
+		[
+			'slug'       => 'berlin-after-the-festival',
+			'title'      => 'Berlin after the festival',
+			'excerpt'    => 'The streets, the queues, and the apartments that take in the leftovers of the Berlinale.',
+			'categories' => [ 'street', 'film' ],
+			'author'     => 'rosa-tremaine',
+			'date'       => '-20 days',
+			'image_seed' => 'berlin',
+			'image_dims' => '900/600',
+		],
+		[
+			'slug'       => 'inside-a-costume-workshop',
+			'title'      => 'Inside a costume workshop',
+			'excerpt'    => 'Eight months of fittings, fabric, and a single sequinned hem.',
+			'categories' => [ 'portfolio', 'stage' ],
+			'author'     => 'minna-jarvi',
+			'date'       => '-21 days',
+			'image_seed' => 'costume',
+			'image_dims' => '900/900',
+		],
+		[
+			'slug'       => 'the-last-kodachromes',
+			'title'      => 'The last Kodachromes',
+			'excerpt'    => 'A box of slides found in a Helsinki attic, and what they say about colour film today.',
+			'categories' => [ 'archive', 'style' ],
+			'author'     => 'minna-jarvi',
+			'date'       => '-22 days',
+			'image_seed' => 'kodachrome',
+			'image_dims' => '900/900',
+		],
+
+		// === Most read this week (overflow / standalone essays) ===
+		[
+			'slug'       => 'argument-against-the-literary-festival',
+			'title'      => 'A very polite argument against the literary festival as we know it',
+			'excerpt'    => 'On lanyards, sponsored tents, and the writers who still turn up anyway.',
+			'categories' => [ 'opinion', 'books' ],
+			'author'     => 'henrik-vass',
+			'date'       => '-23 days',
+			'image_seed' => 'literary',
+			'image_dims' => '600/600',
+		],
+		[
+			'slug'       => 'unkillable-afterlife-of-the-laugh-track',
+			'title'      => 'The strange, unkillable afterlife of the television laugh track',
+			'excerpt'    => 'It was meant to die in 2006. It did not.',
+			'categories' => [ 'essay', 'television' ],
+			'author'     => 'jo-adekunle',
+			'date'       => '-24 days',
+			'image_seed' => 'laughtrack',
+			'image_dims' => '600/600',
+		],
+		[
+			'slug'       => 'how-three-women-saved-a-1912-cinema',
+			'title'      => 'How three women — and one retired projectionist — saved a 1912 cinema',
+			'excerpt'    => 'Eighteen months, two lawsuits, and a community share offer that quietly worked.',
+			'categories' => [ 'essay', 'film' ],
+			'author'     => 'felix-oyelowo',
+			'date'       => '-25 days',
+			'image_seed' => 'saved-cinema',
+			'image_dims' => '600/600',
+		],
+		[
+			'slug'       => 'the-critic-as-tourist',
+			'title'      => 'The critic as tourist: on the ethics of flying in for the opening night',
+			'excerpt'    => 'Carbon, per diems, and the conversation our newsrooms have been avoiding.',
+			'categories' => [ 'opinion', 'essay' ],
+			'author'     => 'delia-orr',
+			'date'       => '-26 days',
+			'image_seed' => 'critic',
+			'image_dims' => '600/600',
+		],
+	],
+];

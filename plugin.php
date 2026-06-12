@@ -24,3 +24,11 @@ require_once rtrim( __DIR__ ) . '/vendor/autoload.php';
  * Runs the plugin setup sequence.
  */
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\setup', 0 );
+
+/**
+ * Register WP-CLI commands. Runs immediately because WP-CLI defines
+ * WP_CLI before any plugin loads.
+ */
+if ( defined( 'WP_CLI' ) && WP_CLI ) {
+	new Scaffold_Content_CLI();
+}
