@@ -18,46 +18,6 @@ class Init {
 	}
 
 	/**
-	 * Filters the path to the fields config.
-	 *
-	 * @param string $path The path to the fields config.
-	 * @return string
-	 */
-	public function fields_config_path( string $path ): string {
-		return $path;
-	}
-
-	/**
-	 * Filters the path to the checklist config.
-	 *
-	 * @param string $path The path to the checklist config.
-	 * @return string
-	 */
-	public function checklist_config_path( string $path ): string {
-		return $path;
-	}
-
-	/**
-	 * Add SVG icons to the social sharing platforms.
-	 *
-	 * @param array<string,array<string,string>> $platforms The platforms config.
-	 * @return array<string,array<string,string>>
-	 */
-	public function add_platform_icons( array $platforms ): array {
-		return $platforms;
-	}
-
-	/**
-	 * Add the share button block to the allowed blocks for live entries.
-	 *
-	 * @param array<string,mixed> $settings The live editor settings.
-	 * @return array<string,mixed>
-	 */
-	public function allow_share_button_in_entries( array $settings ): array {
-		return $settings;
-	}
-
-	/**
 	 * Enqueue the frontend assets.
 	 *
 	 * @return void
@@ -104,9 +64,4 @@ class Init {
 			$asset['version']
 		);
 	}
-
-	/**
-	 * Customise the Live News timestamp absolute formatting.
-	 */
-	public function mediapress_live_custom_timestamp_formatting() {}
 }
