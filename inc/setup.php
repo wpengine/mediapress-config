@@ -15,4 +15,5 @@ function setup(): void {
 	new Register_Meta();
 	new MediaPress();
 	new Settings();
+	new Utils();
 }
