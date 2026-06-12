@@ -1,0 +1,27 @@
+{
+	"version": 3,
+	"$schema": "https://schemas.wp.org/wp/6.8/theme.json",
+	"title": "Menu Expand",
+	"slug": "menu-expand",
+	"blockTypes": ["core/details"],
+	"styles": {
+		"border": {
+			"top": {
+				"color": "var:preset|color|shade-1",
+				"style": "solid",
+				"width": "1px"
+			}
+		},
+		"spacing": {
+			"padding": {
+				"top": "var:preset|spacing|small",
+				"bottom": "var:preset|spacing|small",
+				"left": "var:preset|spacing|small",
+				"right": "var:preset|spacing|small"
+			}
+		},
+		"typography": {
+			"fontWeight": "700"
+		}
+	}
+}
