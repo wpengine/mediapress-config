@@ -13,7 +13,7 @@ class Render_Block {
 	 * Constructor
 	 */
 	public function __construct() {
-		add_filter( 'render_block_core/post-featured-image', [ $this, 'render_featured_image_caption' ], 10, 2 );
+		add_filter( 'render_block_core/post-featured-image', [ $this, 'render_featured_image_caption' ], 11, 2 );
 	}
 
 	/**
