@@ -13,9 +13,6 @@ parameters:
   paths:
     - plugin.php
     - inc/
-  # directories to include without analysing
-  scanDirectories:
-    - vendor
   # ignore specific errors that can't be fixed
   ignoreErrors:
     # - identifier: missingType.generics
