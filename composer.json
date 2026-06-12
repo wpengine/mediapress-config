@@ -1,0 +1,37 @@
+{
+	"name": "wpengine/mediapress-config",
+	"description": "Configuration plugin for MediaPress",
+	"type": "wordpress-plugin",
+	"require": {},
+	"require-dev": {
+		"wp-coding-standards/wpcs": "^3.1",
+		"phpcompatibility/phpcompatibility-wp": "^2.1",
+		"phpstan/phpstan": "^2.1",
+		"phpunit/phpunit": "^9.6",
+		"szepeviktor/phpstan-wordpress": "^2.0"
+	},
+	"autoload": {
+		"files": [
+			"inc/setup.php"
+		],
+		"psr-4": {
+			"MediaPress_Config\\": "inc/"
+		},
+		"classmap": [
+			"inc/"
+		]
+	},
+	"scripts": {
+		"phpcs": "phpcs",
+		"phpstan": "phpstan analyse --memory-limit=1G"
+	},
+	"config": {
+		"preferred-install": "dist",
+		"platform": {
+			"php": "8.2"
+		},
+		"allow-plugins": {
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	}
+}

@@ -1,0 +1,16 @@
+<?php
+
+declare( strict_types = 1 );
+
+namespace MediaPress_Config;
+
+/**
+ * Runs the plugin setup sequence.
+ *
+ * @return void
+ */
+function setup(): void {
+	new Init();
+	new Register_Blocks();
+	new Settings();
+}
