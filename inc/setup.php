@@ -12,9 +12,11 @@ namespace MediaPress_Config;
 function setup(): void {
 	new Init();
 	new Register_Blocks();
+	new Render_Block();
 	new Register_Meta();
 	new MediaPress();
 	new Settings();
+	new Utils();
 	new Image_Lazy_Load();
 	new Featured_Image_Preload();
 }

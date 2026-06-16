@@ -1,0 +1,38 @@
+.wp-block-details.is-style-menu-expand > summary,
+.wp-block-details.is-style-menu-panel > summary {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.wp-block-details.is-style-menu-expand > summary::marker,
+.wp-block-details.is-style-menu-panel > summary::marker {
+  display: none;
+}
+
+.wp-block-details.is-style-menu-expand > summary::after,
+.wp-block-details.is-style-menu-panel > summary::after {
+  background-color: currentColor;
+  block-size: 15px;
+  content: '';
+  display: block;
+  inline-size: 15px;
+}
+
+.wp-block-details.is-style-menu-expand > summary::after {
+  mask: url("data:image/svg+xml,%3Csvg width='12' height='12' viewBox='0 0 12 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5.75 0.75L5.75 10.75M10.75 5.75L0.75 5.75' stroke='white' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E%0A");
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+.wp-block-details.is-style-menu-expand[open] > summary::after {
+  mask: url("data:image/svg+xml,%3Csvg width='12' height='2' viewBox='0 0 12 2' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10.75 0.75L0.75 0.75' stroke='white' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E%0A");
+  mask-position: center;
+  mask-repeat: no-repeat;
+}
+
+.wp-block-details.is-style-menu-panel > summary::after {
+  mask: url("data:image/svg+xml,%3Csvg width='7' height='12' viewBox='0 0 7 12' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L1 11' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E%0A");
+  mask-position: center;
+  mask-repeat: no-repeat;
+}

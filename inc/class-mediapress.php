@@ -41,19 +41,19 @@ class MediaPress {
 				'key'  => [ 'post' ],
 			],
 			'fields'  => [
-				'mediapress_theme_featured_quote',
+				'mediapress_config_featured_quote',
 			],
 		];
 
 		// Register the Featured Quote field.
 		$config['fields'][] = [
-			'name'        => 'mediapress_theme_featured_quote',
+			'name'        => 'mediapress_config_featured_quote',
 			'type'        => 'textarea',
 			'label'       => __( 'Featured Quote', 'mediapress' ),
 			'description' => __( 'The featured quote of this article', 'mediapress' ),
 			'source'      => [
 				'type' => 'postMeta',
-				'key'  => 'mediapress_theme_featured_quote',
+				'key'  => 'mediapress_config_featured_quote',
 			],
 		];
 

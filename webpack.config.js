@@ -1,10 +1,12 @@
-const path = require( 'path' );
-const defaultConfig = require( '@wordpress/scripts/config/webpack.config' );
+const path = require('path');
+const defaultConfig = require('@wordpress/scripts/config/webpack.config');
 
 module.exports = {
 	...defaultConfig,
 	entry: {
-		editor: path.resolve( __dirname, 'src/entrypoints/editor/index.js' ),
-		frontend: path.resolve( __dirname, 'src/entrypoints/frontend/index.js' ),
+		...defaultConfig.entry(),
+		shared: path.resolve(__dirname, 'src/entrypoints/shared/index.js'),
+		editor: path.resolve(__dirname, 'src/entrypoints/editor/index.js'),
+		frontend: path.resolve(__dirname, 'src/entrypoints/frontend/index.js'),
 	},
 };
