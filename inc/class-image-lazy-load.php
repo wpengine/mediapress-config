@@ -12,6 +12,11 @@ use Masterminds\HTML5;
 class Image_Lazy_Load {
 
 	/**
+	 * The number of featured images to display before applying lazy loading.
+	 */
+	private const FEATURED_IMAGE_MINIMUM_DISPLAY_LAZY_LOADING = 5;
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -76,6 +81,13 @@ class Image_Lazy_Load {
 			return $html5->saveHTML( $dom );
 		}
 
+		/**
+		 * Filter to determine the featured image lazy loading offset.
+		 *
+		 * @param int $lazy_load_offset The number of featured images to skip before adding lazy loading.
+		 */
+		$lazy_load_offset = apply_filters( 'mediapress_config_featured_image_lazy_offset', self::FEATURED_IMAGE_MINIMUM_DISPLAY_LAZY_LOADING );
+
 		$index = 0;
 
 		foreach ( $tags as $tag ) {
@@ -85,7 +97,7 @@ class Image_Lazy_Load {
 
 			++$index;
 
-			if ( $index <= 5 ) {
+			if ( $index <= $lazy_load_offset ) {
 				if ( $tag->hasAttribute( 'loading' ) ) {
 					$tag->removeAttribute( 'loading' );
 				}
