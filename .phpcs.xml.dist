@@ -3,9 +3,12 @@
 	<file>plugin.php</file>
 	<file>inc/</file>
 
+	<arg name="extensions" value="php"/>
+
 	<exclude-pattern>*/vendor/*</exclude-pattern>
 	<exclude-pattern>*/node_modules/*</exclude-pattern>
 	<exclude-pattern>*/build/*</exclude-pattern>
+	<exclude-pattern>*/src/*</exclude-pattern>
 	<exclude-pattern>*.l10n.php</exclude-pattern>
 	<exclude-pattern>*.asset.php</exclude-pattern>
 
