@@ -17,4 +17,5 @@ function setup(): void {
 	new MediaPress();
 	new Settings();
 	new Utils();
+	new Register_Block_Binding_Source();
 }
