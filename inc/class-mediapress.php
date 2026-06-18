@@ -64,7 +64,6 @@ class MediaPress {
 			'type'        => 'image',
 			'label'       => __( 'Featured Quote Avatar', 'mediapress' ),
 			'description' => __( 'The featured quote avatar of this article', 'mediapress' ),
-			'returnType'  => 'url',
 			'source'      => [
 				'type' => 'postMeta',
 				'key'  => 'mediapress_config_featured_quote_avatar',
