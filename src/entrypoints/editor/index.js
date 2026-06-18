@@ -44,7 +44,7 @@ registerBlockBindingsSource({
 	getFieldsList() {
 		return [
 			{
-				label: 'Featured Quote Avatar',
+				label: __('Featured Quote Avatar', 'mediapress-config'),
 				type: 'string',
 				args: {
 					field: 'mediapress_config_featured_quote_avatar',
