@@ -14,6 +14,14 @@ class Reviews {
 	 */
 	public const REVIEWS_MAX_VALUE = 5;
 
+	/**
+	 * The enabled hook contexts in which to attach the Review Stars block.
+	 */
+	public const REVIEW_STARS_ANCHOR_CONTEXTS = [
+		'mediapress-theme/layout-full-post-featured-image',
+		'mediapress-theme/hidden-post-header',
+	];
+
 
 	/**
 	 * Cached value for whether review features are enabled.
@@ -30,6 +38,8 @@ class Reviews {
 		add_action( 'init', [ $this, 'register_reviews' ] );
 		add_filter( 'mediapress_fields_config', [ $this, 'register_mediapress_fields' ] );
 		add_filter( 'block_bindings_supported_attributes_mediapress-config/review-stars', [ $this, 'register_review_stars_binding_attributes' ] );
+		add_filter( 'hooked_block_types', [ $this, 'block_hook_review_stars_to_main_post_title' ], 10, 4 );
+		add_filter( 'hooked_block_mediapress-config/review-stars', [ $this, 'modify_hooked_review_stars_block' ], 10, 5 );
 	}
 
 
@@ -292,5 +302,76 @@ class Reviews {
 			default:
 				return null;
 		}
+	}
+
+
+	/**
+	 * Hooks Review Stars block before Post Title on singular front-end views.
+	 *
+	 * @param mixed $hooked_block_types Existing block types to hook.
+	 * @param mixed $relative_position  Relative position for the current anchor.
+	 * @param mixed $anchor_block_type  Anchor block type being processed.
+	 * @param mixed $context            Parsed template context.
+	 *
+	 * @return array<string>
+	 */
+	public function block_hook_review_stars_to_main_post_title( $hooked_block_types, $relative_position, $anchor_block_type, $context ) {
+		if ( ! $this->is_reviews_enabled() || ! is_singular( 'reviews' ) ) {
+			return $hooked_block_types;
+		}
+
+		if ( 'before' === $relative_position && 'core/post-title' === $anchor_block_type && in_array( $context['slug'], self::REVIEW_STARS_ANCHOR_CONTEXTS, true ) ) {
+			$hooked_block_types[] = 'mediapress-config/review-stars';
+		}
+
+		return $hooked_block_types;
+	}
+
+
+	/**
+	 * Modifies the hooked post-terms block attributes.
+	 *
+	 * @param mixed $parsed_hooked_block The hooked anchor block contents.
+	 * @param mixed $_hooked_block_type  The name of the hooked block type.
+	 * @param mixed $relative_position   Relative position for the current anchor.
+	 * @param mixed $parsed_anchor_block The parsed anchor block contents.
+	 * @param mixed $context             Parsed template context.
+	 *
+	 * @return array<string>
+	 */
+	public function modify_hooked_review_stars_block( $parsed_hooked_block, $_hooked_block_type, $relative_position, $parsed_anchor_block, $context ) {
+		if ( ! $this->is_reviews_enabled() ) {
+			return $parsed_hooked_block;
+		}
+
+		// Has the hooked block been suppressed by a previous filter?
+		if ( is_null( $parsed_hooked_block ) ) {
+			return $parsed_hooked_block;
+		}
+
+		// Only apply the updated attributes if the block is hooked before a Post Title block.
+		if ( 'core/post-title' === $parsed_anchor_block['blockName'] && 'before' === $relative_position && isset( $context['slug'] ) ) {
+
+			$hooked_block_attrs = is_array( $parsed_hooked_block['attrs'] ?? null ) ? $parsed_hooked_block['attrs'] : [];
+
+			if ( 'mediapress-theme/hidden-post-header' === $context['slug'] ) {
+				$hooked_block_attrs['layout']       = [
+					'type'           => 'flex',
+					'justifyContent' => 'center',
+					'flexWrap'       => 'nowrap',
+				];
+				$hooked_block_attrs['style']        = isset( $hooked_block_attrs['style'] ) && is_array( $hooked_block_attrs['style'] ) ? $hooked_block_attrs['style'] : [];
+				$hooked_block_attrs['style']['css'] = '--mediapress-review-stars-icon-block-size: var(--wp--preset--font-size--x-large); --mediapress-review-stars-icon-inline-size: var(--wp--preset--font-size--x-large);';
+			}
+
+			if ( 'mediapress-theme/layout-full-post-featured-image' === $context['slug'] ) {
+				$hooked_block_attrs['style']        = isset( $hooked_block_attrs['style'] ) && is_array( $hooked_block_attrs['style'] ) ? $hooked_block_attrs['style'] : [];
+				$hooked_block_attrs['style']['css'] = '--mediapress-review-stars-icon-block-size: var(--wp--preset--font-size--xx-large); --mediapress-review-stars-icon-inline-size: var(--wp--preset--font-size--xx-large);';
+			}
+
+			$parsed_hooked_block['attrs'] = $hooked_block_attrs;
+		}
+
+		return $parsed_hooked_block;
 	}
 }
