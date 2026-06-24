@@ -1,0 +1,296 @@
+<?php
+
+declare( strict_types = 1 );
+
+namespace MediaPress_Config;
+
+/**
+ * Handles the Reviews post type and meta fields.
+ */
+class Reviews {
+
+	/**
+	 * The default maximum value for the review stars bindings.
+	 */
+	public const REVIEWS_MAX_VALUE = 5;
+
+
+	/**
+	 * Cached value for whether review features are enabled.
+	 *
+	 * @var bool|null
+	 */
+	private ?bool $reviews_enabled = null;
+
+
+	/**
+	 * Constructor
+	 */
+	public function __construct() {
+		add_action( 'init', [ $this, 'register_reviews' ] );
+		add_filter( 'mediapress_fields_config', [ $this, 'register_mediapress_fields' ] );
+		add_filter( 'block_bindings_supported_attributes_mediapress-config/review-stars', [ $this, 'register_review_stars_binding_attributes' ] );
+	}
+
+
+	/**
+	 * Determines whether Reviews features are enabled.
+	 *
+	 * Uses a per-request cache so the filter is only applied once.
+	 *
+	 * @return bool
+	 */
+	private function is_reviews_enabled(): bool {
+		if ( null !== $this->reviews_enabled ) {
+			return $this->reviews_enabled;
+		}
+
+		/**
+		 * Filter to enable / disable Reviews features.
+		 *
+		 * @param bool $enable_reviews Whether to enable Reviews features. Default true.
+		 */
+		$this->reviews_enabled = (bool) apply_filters( 'mediapress_config_enable_reviews_features', true );
+
+		return $this->reviews_enabled;
+	}
+
+
+	/**
+	 * Register the Reviews post type and meta
+	 *
+	 * @return void
+	 */
+	public function register_reviews(): void {
+		if ( ! $this->is_reviews_enabled() ) {
+			return;
+		}
+
+		$this->register_reviews_post_type();
+		$this->register_reviews_meta();
+		$this->register_review_stars_binding_source();
+	}
+
+
+	/**
+	 * Register the Reviews post type
+	 *
+	 * @return void
+	 */
+	public function register_reviews_post_type(): void {
+		$singular = __( 'Review', 'mediapress-config' );
+		$plural   = __( 'Reviews', 'mediapress-config' );
+		$slug     = 'reviews';
+
+		$labels = [
+			'name'                       => $plural,
+			'singular_name'              => $singular,
+			/* translators: %s: post type name */
+			'search_items'               => sprintf( __( 'Search %s', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'popular_items'              => sprintf( __( 'Popular %s', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'all_items'                  => sprintf( __( 'All %s', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'parent_item'                => sprintf( __( 'Parent %s', 'mediapress-config' ), $singular ),
+			/* translators: %s: post type name */
+			'parent_item_colon'          => sprintf( __( 'Parent %s:', 'mediapress-config' ), $singular ),
+			/* translators: %s: post type name */
+			'edit_item'                  => sprintf( __( 'Edit %s', 'mediapress-config' ), $singular ),
+			/* translators: %s: post type name */
+			'update_item'                => sprintf( __( 'Update %s', 'mediapress-config' ), $singular ),
+			/* translators: %s: post type name */
+			'add_new_item'               => sprintf( __( 'Add New %s', 'mediapress-config' ), $singular ),
+			/* translators: %s: post type name */
+			'new_item_name'              => sprintf( __( 'New %s Name', 'mediapress-config' ), $singular ),
+			/* translators: %s: post type name */
+			'template_name'              => sprintf( __( '%s Archives', 'mediapress-config' ), $singular ),
+			/* translators: %s: post type name */
+			'separate_items_with_commas' => sprintf( __( 'Separate %s with commas', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'add_or_remove_items'        => sprintf( __( 'Add or remove %s', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'choose_from_most_used'      => sprintf( __( 'Choose from most used %s', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'not_found'                  => sprintf( __( 'No %s found', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'no_terms'                   => sprintf( __( 'No %s', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'back_to_items'              => sprintf( __( 'Go to %s', 'mediapress-config' ), $plural ),
+			/* translators: %s: post type name */
+			'item_link'                  => sprintf( __( '%s Link', 'mediapress-config' ), $singular ),
+			/* translators: %s: post type name */
+			'item_link_description'      => sprintf( __( 'A link to a %s', 'mediapress-config' ), $singular ),
+			'menu_name'                  => $plural,
+		];
+
+		$args = [
+			'menu_icon'         => 'data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+Cjxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDgwMCA4MDAiIHZlcnNpb249IjEuMSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSIgeG1sbnM6c2VyaWY9Imh0dHA6Ly93d3cuc2VyaWYuY29tLyIgc3R5bGU9ImZpbGwtcnVsZTpldmVub2RkO2NsaXAtcnVsZTpldmVub2RkO3N0cm9rZS1saW5lam9pbjpyb3VuZDtzdHJva2UtbWl0ZXJsaW1pdDoyOyI+CiAgICA8ZyBpZD0iU1ZHUmVwb19pY29uQ2FycmllciIgdHJhbnNmb3JtPSJtYXRyaXgoMC43ODEyNSwwLDAsMC43ODEyNSwwLDApIj4KICAgICAgICA8cGF0aCBkPSJNNjQsNTEyQzY0LDI2Ni4yMzQgMjY2LjIzNCw2NCA1MTIsNjRDNzU3Ljc2Niw2NCA5NjAsMjY2LjIzNCA5NjAsNTEyQzk2MCw3NTcuNzY2IDc1Ny43NjYsOTYwIDUxMiw5NjBDMjY2LjIzNCw5NjAgNjQsNzU3Ljc2NiA2NCw1MTJaTTUxMiwyMzQuNjY3TDQyOC44LDQwMy4yTDI0My4yLDQzMC45MzNMMzc3LjYsNTYxLjA2N0wzNDUuNiw3NDYuNjY3TDUxMiw2NTkuMkw2NzguNCw3NDYuNjY3TDY0Ni40LDU2MS4wNjdMNzgwLjgsNDMwLjkzM0w1OTUuMiw0MDMuMkw1MTIsMjM0LjY2N1oiLz4KICAgIDwvZz4KPC9zdmc+Cg==',
+			'labels'            => $labels,
+			'description'       => __( 'Concise reviews of media, products, and experiences.', 'mediapress-config' ),
+			'show_ui'           => true,
+			'show_admin_column' => true,
+			'query_var'         => true,
+			'show_in_rest'      => true,
+			'public'            => true,
+			'has_archive'       => $slug,
+			'supports'          => [ 'title', 'editor', 'excerpt', 'thumbnail', 'custom-fields', 'revisions' ],
+			'rewrite'           => [
+				'slug'       => $slug,
+				'with_front' => false,
+			],
+			'taxonomies'        => [ 'category' ],
+		];
+
+		register_post_type(
+			$slug,
+			$args
+		);
+	}
+
+
+	/**
+	 * Register Reviews meta
+	 *
+	 * @return void
+	 */
+	public function register_reviews_meta(): void {
+		/**
+		 * Review rating meta.
+		 */
+		register_meta(
+			'post',
+			'mediapress_config_reviews_content_rating',
+			[
+				'single'            => true,
+				'default'           => 3,
+				'show_in_rest'      => true,
+				'type'              => 'integer',
+				'sanitize_callback' => 'absint',
+				'label'             => __( 'Content Rating', 'mediapress-config' ),
+				'object_subtype'    => 'reviews',
+			]
+		);
+	}
+
+
+	/**
+	 * Register additional fields and field groups for MediaPress Fields.
+	 *
+	 * @param array{'fieldGroups'?: array<mixed>, 'fields'?: array<mixed>} $config The current fields config.
+	 *
+	 * @return array{'fieldGroups': array<mixed>, 'fields': array<mixed>} The new config with byline field added.
+	 */
+	public function register_mediapress_fields( $config ): array {
+		if ( ! $this->is_reviews_enabled() ) {
+			return $config;
+		}
+
+		if ( ! isset( $config['fieldGroups'] ) ) {
+			$config['fieldGroups'] = [];
+		}
+
+		if ( ! isset( $config['fields'] ) ) {
+			$config['fields'] = [];
+		}
+
+		$config['fieldGroups'][] = [
+			'name'    => 'mediapress_config_review_details',
+			'label'   => __( 'Review Details', 'mediapress-config' ),
+			'context' => [
+				'type' => 'postType',
+				'key'  => [ 'reviews' ],
+			],
+			'fields'  => [
+				'mediapress_config_reviews_content_rating',
+			],
+		];
+
+		$config['fields'][] = [
+			'name'        => 'mediapress_config_reviews_content_rating',
+			'type'        => 'number',
+			'label'       => __( 'Content Rating', 'mediapress-config' ),
+			'description' => __( 'The rating for the reviewed content', 'mediapress-config' ),
+			'source'      => [
+				'type' => 'postMeta',
+				'key'  => 'mediapress_config_reviews_content_rating',
+			],
+		];
+
+		return $config;
+	}
+
+
+	/**
+	 * Register Reviews block binding sources
+	 *
+	 * @return void
+	 */
+	public function register_review_stars_binding_source(): void {
+		if ( ! function_exists( 'register_block_bindings_source' ) ) {
+			return;
+		}
+
+		register_block_bindings_source(
+			'mediapress-config/review-rating',
+			[
+				'label'              => __( 'MediaPress Review Rating', 'mediapress-config' ),
+				'get_value_callback' => [ $this, 'handle_block_binding_review_stars_values' ],
+				'uses_context'       => [ 'postType', 'postId' ],
+			]
+		);
+	}
+
+
+	/**
+	 * Register supported binding attributes for the review-stars block.
+	 *
+	 * @param array<int, string> $supported_attributes Supported attributes for this block type.
+	 *
+	 * @return array<int, string>
+	 */
+	public function register_review_stars_binding_attributes( array $supported_attributes ): array {
+		$supported_attributes[] = 'starRating';
+		$supported_attributes[] = 'maxStarRating';
+
+		return array_values( array_unique( $supported_attributes ) );
+	}
+
+
+	/**
+	 * Resolves review stars block binding values in Query Loop/post context.
+	 *
+	 * @param array     $source_args    Block binding source arguments.
+	 * @param \WP_Block $block_instance The block instance.
+	 *
+	 * @return mixed The relevant value of the meta field to be used for block binding.
+	 */
+	public function handle_block_binding_review_stars_values( array $source_args, \WP_Block $block_instance ): mixed {
+		$post_id = isset( $block_instance->context['postId'] ) ? absint( $block_instance->context['postId'] ) : 0;
+
+		if ( $post_id <= 0 ) {
+			return null;
+		}
+
+		$binding_key = isset( $source_args['key'] ) ? (string) $source_args['key'] : '';
+
+		switch ( $binding_key ) {
+			case 'mediapress_config_reviews_content_rating':
+				$review_stars_value = (int) get_post_meta( $post_id, $binding_key, true );
+				return $review_stars_value;
+
+			case 'mediapress_config_reviews_content_max_rating':
+				/**
+				 * Filter to set the maximum value for the review stars blocks leveraging block bindings.
+				 *
+				 * @param int $max_review_value The maximum value for review stars. Default 5.
+				 * @param int $post_id          The post ID.
+				 */
+				$review_stars_max_value = apply_filters( 'mediapress_config_reviews_max_default_binding_value', self::REVIEWS_MAX_VALUE, $post_id );
+				return $review_stars_max_value;
+
+			default:
+				return null;
+		}
+	}
+}

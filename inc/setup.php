@@ -17,4 +17,6 @@ function setup(): void {
 	new MediaPress();
 	new Settings();
 	new Utils();
+	new Recipes();
+	new Reviews();
 }
