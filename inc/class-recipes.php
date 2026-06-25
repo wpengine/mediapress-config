@@ -16,14 +16,14 @@ class Recipes {
 	 */
 	private ?bool $recipes_enabled = null;
 
-
 	/**
 	 * Constructor
 	 */
 	public function __construct() {
 		add_action( 'init', [ $this, 'register_recipes' ] );
+		add_filter( 'mediapress_fields_config', [ $this, 'register_mediapress_fields' ] );
+		add_filter( 'mediapress_authors_supported_post_types', [ $this, 'support_mediapress_authors_recipes' ] );
 	}
-
 
 	/**
 	 * Determines whether Recipes features are enabled.
@@ -47,7 +47,6 @@ class Recipes {
 		return $this->recipes_enabled;
 	}
 
-
 	/**
 	 * Register the Recipes post type and meta
 	 *
@@ -60,8 +59,8 @@ class Recipes {
 
 		$this->register_recipes_post_type();
 		$this->register_recipes_meta();
+		$this->register_recipes_diet_taxonomy();
 	}
-
 
 	/**
 	 * Register the Recipes post type
@@ -69,7 +68,6 @@ class Recipes {
 	 * @return void
 	 */
 	public function register_recipes_post_type(): void {
-
 		$singular = __( 'Recipe', 'mediapress-config' );
 		$plural   = __( 'Recipes', 'mediapress-config' );
 		$slug     = 'recipes';
@@ -140,12 +138,204 @@ class Recipes {
 		);
 	}
 
-
 	/**
 	 * Register Recipes meta
 	 *
 	 * @return void
 	 */
 	public function register_recipes_meta(): void {
+		/**
+		 * Recipe preperation time meta.
+		 */
+		register_meta(
+			'post',
+			'mediapress_config_recipes_prep_time',
+			[
+				'single'            => true,
+				'default'           => '',
+				'show_in_rest'      => true,
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+				'label'             => __( 'Preparation Time', 'mediapress-config' ),
+				'object_subtype'    => 'recipes',
+			]
+		);
+
+		/**
+		 * Recipe cooking time meta.
+		 */
+		register_meta(
+			'post',
+			'mediapress_config_recipes_cook_time',
+			[
+				'single'            => true,
+				'default'           => '',
+				'show_in_rest'      => true,
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+				'label'             => __( 'Cooking Time', 'mediapress-config' ),
+				'object_subtype'    => 'recipes',
+			]
+		);
+
+		/**
+		 * Recipe number of servings meta.
+		 */
+		register_meta(
+			'post',
+			'mediapress_config_recipes_servings',
+			[
+				'single'            => true,
+				'default'           => '',
+				'show_in_rest'      => true,
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_text_field',
+				'label'             => __( 'Number of Servings', 'mediapress-config' ),
+				'object_subtype'    => 'recipes',
+			]
+		);
+	}
+
+	/**
+	 * Register additional fields and field groups for MediaPress Fields.
+	 *
+	 * @param array{'fieldGroups'?: array<mixed>, 'fields'?: array<mixed>} $config The current fields config.
+	 *
+	 * @return array{'fieldGroups': array<mixed>, 'fields': array<mixed>} The new config with byline field added.
+	 */
+	public function register_mediapress_fields( $config ): array {
+		if ( ! $this->is_recipes_enabled() ) {
+			return $config;
+		}
+
+		if ( ! isset( $config['fieldGroups'] ) ) {
+			$config['fieldGroups'] = [];
+		}
+
+		if ( ! isset( $config['fields'] ) ) {
+			$config['fields'] = [];
+		}
+
+		$config['fieldGroups'][] = [
+			'name'    => 'mediapress_config_review_details',
+			'label'   => __( 'Recipe Details', 'mediapress-config' ),
+			'context' => [
+				'type' => 'postType',
+				'key'  => [ 'recipes' ],
+			],
+			'fields'  => [
+				'mediapress_config_recipes_prep_time',
+				'mediapress_config_recipes_cook_time',
+				'mediapress_config_recipes_servings',
+			],
+		];
+
+		$config['fields'][] = [
+			'name'        => 'mediapress_config_recipes_prep_time',
+			'type'        => 'text',
+			'label'       => __( 'Preparation Time', 'mediapress-config' ),
+			'description' => __( 'The preparation time for the recipe', 'mediapress-config' ),
+			'source'      => [
+				'type' => 'postMeta',
+				'key'  => 'mediapress_config_recipes_prep_time',
+			],
+		];
+
+		$config['fields'][] = [
+			'name'        => 'mediapress_config_recipes_cook_time',
+			'type'        => 'text',
+			'label'       => __( 'Cooking Time', 'mediapress-config' ),
+			'description' => __( 'The cooking time for the recipe', 'mediapress-config' ),
+			'source'      => [
+				'type' => 'postMeta',
+				'key'  => 'mediapress_config_recipes_cook_time',
+			],
+		];
+
+		$config['fields'][] = [
+			'name'        => 'mediapress_config_recipes_servings',
+			'type'        => 'text',
+			'label'       => __( 'Number of Servings', 'mediapress-config' ),
+			'description' => __( 'The number of servings the recpie yields', 'mediapress-config' ),
+			'source'      => [
+				'type' => 'postMeta',
+				'key'  => 'mediapress_config_recipes_servings',
+			],
+		];
+
+		return $config;
+	}
+
+	/**
+	 * Register Recipes Diet Taxonomy
+	 *
+	 * @return void
+	 */
+	public function register_recipes_diet_taxonomy(): void {
+		$singular = __( 'Diet', 'mediapress-config' );
+		$plural   = __( 'Diets', 'mediapress-config' );
+
+		register_taxonomy(
+			'diets',
+			[ 'recipes' ],
+			[
+				'hierarchical'      => true,
+				'labels'            => [
+					'name'                       => $plural,
+					'singular_name'              => $singular,
+					/* translators: %s: taxonomy name */
+					'search_items'               => sprintf( __( 'Search %s', 'mediapress-config' ), $plural ),
+					/* translators: %s: taxonomy name */
+					'popular_items'              => sprintf( __( 'Popular %s', 'mediapress-config' ), $plural ),
+					/* translators: %s: taxonomy name */
+					'all_items'                  => sprintf( __( 'All %s', 'mediapress-config' ), $plural ),
+					/* translators: %s: taxonomy name */
+					'parent_item'                => sprintf( __( 'Parent %s', 'mediapress-config' ), $singular ),
+					/* translators: %s: taxonomy name */
+					'parent_item_colon'          => sprintf( __( 'Parent %s:', 'mediapress-config' ), $singular ),
+					/* translators: %s: taxonomy name */
+					'edit_item'                  => sprintf( __( 'Edit %s', 'mediapress-config' ), $singular ),
+					/* translators: %s: taxonomy name */
+					'update_item'                => sprintf( __( 'Update %s', 'mediapress-config' ), $singular ),
+					/* translators: %s: taxonomy name */
+					'add_new_item'               => sprintf( __( 'Add New %s', 'mediapress-config' ), $singular ),
+					/* translators: %s: taxonomy name */
+					'new_item_name'              => sprintf( __( 'New %s Name', 'mediapress-config' ), $singular ),
+					/* translators: %s: taxonomy name */
+					'template_name'              => sprintf( __( '%s Archives', 'mediapress-config' ), $singular ),
+					/* translators: %s: taxonomy name */
+					'separate_items_with_commas' => sprintf( __( 'Separate %s with commas', 'mediapress-config' ), $plural ),
+					/* translators: %s: taxonomy name */
+					'add_or_remove_items'        => sprintf( __( 'Add or remove %s', 'mediapress-config' ), $plural ),
+					/* translators: %s: taxonomy name */
+					'choose_from_most_used'      => sprintf( __( 'Choose from most used %s', 'mediapress-config' ), $plural ),
+					/* translators: %s: taxonomy name */
+					'not_found'                  => sprintf( __( 'No %s found', 'mediapress-config' ), $plural ),
+					'menu_name'                  => $plural,
+				],
+				'show_in_rest'      => true,
+				'show_ui'           => true,
+				'show_admin_column' => true,
+				'query_var'         => true,
+				'rewrite'           => [
+					'slug' => 'diets',
+				],
+			]
+		);
+	}
+
+	/**
+	 * Add the Recipes post type to support MediaPress Authors.
+	 *
+	 * @param array $post_types The currently supported post types.
+	 *
+	 * @return array The updated post types.
+	 */
+	public static function support_mediapress_authors_recipes( array $post_types ): array {
+		if ( ! in_array( 'recipes', $post_types, true ) ) {
+			$post_types[] = 'recipes';
+		}
+
+		return $post_types;
 	}
 }
