@@ -8,6 +8,11 @@
   --mediapress-review-stars-icon-svg: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M50 5 L79 95 L2 40 L98 40 L21 95 Z'/></svg>");
 }
 
+.wp-block-mediapress-config-review-stars .wp-block-mediapress-config-review-stars__label,
+.wp-block-mediapress-config-review-stars .wp-block-mediapress-config-review-stars__rating {
+  margin-block: 0;
+}
+
 .wp-block-mediapress-config-review-stars .wp-block-mediapress-config-review-stars__label {
   block-size: 1px;
   border: 0;
