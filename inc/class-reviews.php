@@ -22,14 +22,12 @@ class Reviews {
 		'mediapress-theme/hidden-post-header',
 	];
 
-
 	/**
 	 * Cached value for whether review features are enabled.
 	 *
 	 * @var bool|null
 	 */
 	private ?bool $reviews_enabled = null;
-
 
 	/**
 	 * Constructor
@@ -40,8 +38,8 @@ class Reviews {
 		add_filter( 'block_bindings_supported_attributes_mediapress-config/review-stars', [ $this, 'register_review_stars_binding_attributes' ] );
 		add_filter( 'hooked_block_types', [ $this, 'block_hook_review_stars_to_main_post_title' ], 10, 4 );
 		add_filter( 'hooked_block_mediapress-config/review-stars', [ $this, 'modify_hooked_review_stars_block' ], 10, 5 );
+		add_filter( 'support_mediapress_authors_reviews', [ $this, 'support_mediapress_authors_reviews' ] );
 	}
-
 
 	/**
 	 * Determines whether Reviews features are enabled.
@@ -65,7 +63,6 @@ class Reviews {
 		return $this->reviews_enabled;
 	}
 
-
 	/**
 	 * Register the Reviews post type and meta
 	 *
@@ -80,7 +77,6 @@ class Reviews {
 		$this->register_reviews_meta();
 		$this->register_review_stars_binding_source();
 	}
-
 
 	/**
 	 * Register the Reviews post type
@@ -158,7 +154,6 @@ class Reviews {
 		);
 	}
 
-
 	/**
 	 * Register Reviews meta
 	 *
@@ -182,7 +177,6 @@ class Reviews {
 			]
 		);
 	}
-
 
 	/**
 	 * Register additional fields and field groups for MediaPress Fields.
@@ -230,7 +224,6 @@ class Reviews {
 		return $config;
 	}
 
-
 	/**
 	 * Register Reviews block binding sources
 	 *
@@ -251,7 +244,6 @@ class Reviews {
 		);
 	}
 
-
 	/**
 	 * Register supported binding attributes for the review-stars block.
 	 *
@@ -265,7 +257,6 @@ class Reviews {
 
 		return array_values( array_unique( $supported_attributes ) );
 	}
-
 
 	/**
 	 * Resolves review stars block binding values in Query Loop/post context.
@@ -304,7 +295,6 @@ class Reviews {
 		}
 	}
 
-
 	/**
 	 * Hooks Review Stars block before Post Title on singular front-end views.
 	 *
@@ -326,7 +316,6 @@ class Reviews {
 
 		return $hooked_block_types;
 	}
-
 
 	/**
 	 * Modifies the hooked post-terms block attributes.
@@ -373,5 +362,20 @@ class Reviews {
 		}
 
 		return $parsed_hooked_block;
+	}
+
+	/**
+	 * Add the Reviews post type to support MediaPress Authors.
+	 *
+	 * @param array $post_types The currently supported post types.
+	 *
+	 * @return array The updated post types.
+	 */
+	public static function support_mediapress_authors_reviews( array $post_types ): array {
+		if ( ! in_array( 'reviews', $post_types, true ) ) {
+			$post_types[] = 'reviews';
+		}
+
+		return $post_types;
 	}
 }
