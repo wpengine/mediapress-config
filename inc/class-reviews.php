@@ -40,7 +40,7 @@ class Reviews {
 		add_filter( 'block_bindings_supported_attributes_mediapress-config/review-stars', [ $this, 'register_review_stars_binding_attributes' ] );
 		add_filter( 'hooked_block_types', [ $this, 'block_hook_review_stars_to_main_post_title' ], 10, 4 );
 		add_filter( 'hooked_block_mediapress-config/review-stars', [ $this, 'modify_hooked_review_stars_block' ], 10, 5 );
-		add_filter( 'support_mediapress_authors_reviews', [ $this, 'support_mediapress_authors_reviews' ] );
+		add_filter( 'mediapress_authors_supported_post_types', [ $this, 'support_mediapress_authors_reviews' ], 20 );
 		add_action( 'wp_head', [ $this, 'output_reviews_structured_data' ], 20 );
 		add_filter( 'wpseo_schema_graph', [ $this, 'apply_reviews_structured_data' ], 20 );
 	}
@@ -476,7 +476,7 @@ class Reviews {
 
 		if ( class_exists( 'MediaPress\Authors\Authors' ) ) {
 			$mediapress_author = \MediaPress\Authors\Authors::get( $post_id );
-			if ( empty( $mediapress_author ) || ! is_array( $mediapress_author ) || ! isset( $mediapress_author[0] ) ) {
+			if ( ! empty( $mediapress_author ) && is_array( $mediapress_author ) && isset( $mediapress_author[0] ) ) {
 				$mediapress_author_name = $mediapress_author[0]->name;
 			}
 		}
