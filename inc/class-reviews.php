@@ -462,7 +462,7 @@ class Reviews {
 	 *
 	 * @param int $post_id The current post ID.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<string, mixed> The schema data.
 	 */
 	private function build_review_schema_data( int $post_id ): array {
 		if ( $post_id <= 0 || 'reviews' !== get_post_type( $post_id ) ) {
@@ -474,8 +474,14 @@ class Reviews {
 			$rating_value = 3;
 		}
 
-		$post_author_id = (int) get_post_field( 'post_author', $post_id );
-		$post_url       = get_permalink( $post_id );
+		if ( class_exists( 'MediaPress\Authors\Authors' ) ) {
+			$mediapress_author = \MediaPress\Authors\Authors::get( $post_id );
+			if ( empty( $mediapress_author ) || ! is_array( $mediapress_author ) || ! isset( $mediapress_author[0] ) ) {
+				$mediapress_author_name = $mediapress_author[0]->name;
+			}
+		}
+
+		$post_url = get_permalink( $post_id );
 
 		return [
 			'@context'      => 'https://schema.org',
@@ -488,7 +494,7 @@ class Reviews {
 			'dateModified'  => get_post_modified_time( 'c', true, $post_id ),
 			'author'        => [
 				'@type' => 'Person',
-				'name'  => get_the_author_meta( 'display_name', $post_author_id ),
+				'name'  => isset( $mediapress_author_name ) ? $mediapress_author_name : the_author_meta( 'display_name' ),
 			],
 			'itemReviewed'  => [
 				'@type' => 'CreativeWork',
