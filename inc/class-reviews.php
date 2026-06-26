@@ -368,6 +368,22 @@ class Reviews {
 					'justifyContent' => 'center',
 					'flexWrap'       => 'nowrap',
 				];
+				$hooked_block_attrs['metadata']     = [
+					'bindings' => [
+						'starRating'    => [
+							'source' => 'mediapress-config/review-rating',
+							'args'   => [
+								'key' => 'mediapress_config_reviews_content_rating',
+							],
+						],
+						'maxStarRating' => [
+							'source' => 'mediapress-config/review-rating',
+							'args'   => [
+								'key' => 'mediapress_config_reviews_content_max_rating',
+							],
+						],
+					],
+				];
 				$hooked_block_attrs['style']        = isset( $hooked_block_attrs['style'] ) && is_array( $hooked_block_attrs['style'] ) ? $hooked_block_attrs['style'] : [];
 				$hooked_block_attrs['style']['css'] = '--mediapress-review-stars-icon-block-size: var(--wp--preset--font-size--x-large); --mediapress-review-stars-icon-inline-size: var(--wp--preset--font-size--x-large);';
 			}
