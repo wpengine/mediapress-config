@@ -448,7 +448,7 @@ class Recipes {
 
 		if ( class_exists( 'MediaPress\Authors\Authors' ) ) {
 			$mediapress_author = \MediaPress\Authors\Authors::get( $post_id );
-			if ( empty( $mediapress_author ) || ! is_array( $mediapress_author ) || ! isset( $mediapress_author[0] ) ) {
+			if ( ! empty( $mediapress_author ) && is_array( $mediapress_author ) && isset( $mediapress_author[0] ) ) {
 				$mediapress_author_name = $mediapress_author[0]->name;
 			}
 		}
