@@ -23,6 +23,8 @@ class Recipes {
 		add_action( 'init', [ $this, 'register_recipes' ] );
 		add_filter( 'mediapress_fields_config', [ $this, 'register_mediapress_fields' ] );
 		add_filter( 'mediapress_authors_supported_post_types', [ $this, 'support_mediapress_authors_recipes' ] );
+		add_action( 'wp_head', [ $this, 'output_recipes_structured_data' ], 20 );
+		add_filter( 'wpseo_schema_graph', [ $this, 'apply_recipes_structured_data' ], 20 );
 	}
 
 	/**
@@ -236,7 +238,7 @@ class Recipes {
 		}
 
 		$config['fieldGroups'][] = [
-			'name'    => 'mediapress_config_review_details',
+			'name'    => 'mediapress_config_recipe_details',
 			'label'   => __( 'Recipe Details', 'mediapress-config' ),
 			'context' => [
 				'type' => 'postType',
@@ -356,5 +358,157 @@ class Recipes {
 		}
 
 		return $post_types;
+	}
+
+	/**
+	 * Outputs Recipe schema on singular Recipe entries when Yoast is inactive.
+	 *
+	 * @return void
+	 */
+	public function output_recipes_structured_data(): void {
+		// Limit the output of the structured data. Allow Yoast SEO to replace manual output.
+		if ( ! $this->is_recipes_enabled() || ! is_singular( 'recipes' ) || defined( 'WPSEO_VERSION' ) ) {
+			return;
+		}
+
+		$post_id       = get_queried_object_id();
+		$recipe_schema = $this->build_recipe_schema_data( $post_id );
+
+		if ( [] === $recipe_schema ) {
+			return;
+		}
+
+		echo '<script type="application/ld+json" class="mediapress-config-schema-recipe">';
+		echo wp_json_encode( $recipe_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		echo '</script>';
+	}
+
+	/**
+	 * Distil supported values from Post assigned Diet term names.
+	 *
+	 * @param int $post_id The current post ID.
+	 *
+	 * @return array<string> The supported names of assigned Diet terms.
+	 */
+	public function distil_diet_term_names( int $post_id ): array {
+		$suitable_for_diet_terms = [];
+
+		$term_names = wp_get_post_terms(
+			$post_id,
+			'diets',
+			[ 'fields' => 'names' ]
+		);
+
+		foreach ( $term_names as $term_name ) {
+			switch ( $term_name ) {
+				case 'Healthy':
+					$suitable_for_diet_terms[] = 'LowCalorieDiet';
+					$suitable_for_diet_terms[] = 'LowFatDiet';
+					break;
+
+				case 'Vegetarian':
+					$suitable_for_diet_terms[] = 'VegetarianDiet';
+					break;
+
+				case 'Vegan':
+					$suitable_for_diet_terms[] = 'VeganDiet';
+					break;
+			}
+		}
+
+		return $suitable_for_diet_terms;
+	}
+
+	/**
+	 * Builds Recipe schema data for a Recipe post.
+	 *
+	 * @param int $post_id The current post ID.
+	 *
+	 * @return array<string, mixed> The schema data.
+	 */
+	private function build_recipe_schema_data( int $post_id ): array {
+		if ( $post_id <= 0 || 'recipes' !== get_post_type( $post_id ) ) {
+			return [];
+		}
+
+		$recipe_prep_time = (int) get_post_meta( $post_id, 'mediapress_config_recipes_prep_time', true );
+		if ( $recipe_prep_time <= 0 ) {
+			$recipe_prep_time = 30;
+		}
+
+		$recipe_cook_time = (int) get_post_meta( $post_id, 'mediapress_config_recipes_cook_time', true );
+		if ( $recipe_cook_time <= 0 ) {
+			$recipe_cook_time = 30;
+		}
+
+		$recipe_serves = (int) get_post_meta( $post_id, 'mediapress_config_recipes_servings', true );
+		if ( $recipe_serves <= 0 ) {
+			$recipe_serves = 4;
+		}
+
+		if ( class_exists( 'MediaPress\Authors\Authors' ) ) {
+			$mediapress_author = \MediaPress\Authors\Authors::get( $post_id );
+			if ( empty( $mediapress_author ) || ! is_array( $mediapress_author ) || ! isset( $mediapress_author[0] ) ) {
+				$mediapress_author_name = $mediapress_author[0]->name;
+			}
+		}
+
+		$post_url = get_permalink( $post_id );
+
+		return [
+			'@context'        => 'https://schema.org',
+			'@type'           => 'Recipe',
+			'@id'             => $post_url . '#/schema/recipe',
+			'url'             => $post_url,
+			'name'            => get_the_title( $post_id ),
+			'author'          => [
+				'@type' => 'Person',
+				'name'  => isset( $mediapress_author_name ) ? $mediapress_author_name : get_the_author_meta( 'display_name' ),
+			],
+			'datePublished'   => get_post_time( 'c', true, $post_id ),
+			'dateModified'    => get_post_modified_time( 'c', true, $post_id ),
+			'description'     => get_the_excerpt( $post_id ),
+			'prepTime'        => 'PT' . $recipe_prep_time . 'M',
+			'cookTime'        => 'PT' . $recipe_cook_time . 'M',
+			'totalTime'       => 'PT' . $recipe_prep_time + $recipe_cook_time . 'M',
+			'recipeYield'     => $recipe_serves,
+			'suitableForDiet' => $this->distil_diet_term_names( $post_id ),
+		];
+	}
+
+	/**
+	 * Appends Recipe schema to Yoast's graph for singular Recipe entries.
+	 *
+	 * @param array $graph The current schema graph.
+	 *
+	 * @return array The updated schema graph.
+	 */
+	public function apply_recipes_structured_data( array $graph ): array {
+		$post_id       = get_queried_object_id();
+		$recipe_schema = $this->build_recipe_schema_data( $post_id );
+
+		if ( [] === $recipe_schema ) {
+			return $graph;
+		}
+
+		// Avoid duplication of Recipe schema if already present.
+		foreach ( $graph as $graph_piece ) {
+			if ( ! is_array( $graph_piece ) ) {
+				continue;
+			}
+
+			$types = $graph_piece['@type'] ?? null;
+			if ( is_string( $types ) && 'Recipe' === $types ) {
+				return $graph;
+			}
+
+			if ( is_array( $types ) && in_array( 'Recipe', $types, true ) ) {
+				return $graph;
+			}
+		}
+
+		$graph[] = $recipe_schema;
+
+		return $graph;
 	}
 }
