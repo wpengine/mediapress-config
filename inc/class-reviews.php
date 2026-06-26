@@ -10,17 +10,19 @@ namespace MediaPress_Config;
 class Reviews {
 
 	/**
-	 * The default maximum value for the review stars bindings.
-	 */
-	public const REVIEWS_MAX_VALUE = 5;
-
-	/**
 	 * The enabled hook contexts in which to attach the Review Stars block.
 	 */
 	public const REVIEW_STARS_ANCHOR_CONTEXTS = [
 		'mediapress-theme/layout-full-post-featured-image',
 		'mediapress-theme/hidden-post-header',
 	];
+
+	/**
+	 * The default maximum value for the review stars bindings.
+	 *
+	 * @var int|null
+	 */
+	private ?int $reviews_max_value = null;
 
 	/**
 	 * Cached value for whether review features are enabled.
@@ -39,6 +41,8 @@ class Reviews {
 		add_filter( 'hooked_block_types', [ $this, 'block_hook_review_stars_to_main_post_title' ], 10, 4 );
 		add_filter( 'hooked_block_mediapress-config/review-stars', [ $this, 'modify_hooked_review_stars_block' ], 10, 5 );
 		add_filter( 'support_mediapress_authors_reviews', [ $this, 'support_mediapress_authors_reviews' ] );
+		add_action( 'wp_head', [ $this, 'output_reviews_structured_data' ], 20 );
+		add_filter( 'wpseo_schema_graph', [ $this, 'apply_reviews_structured_data' ], 20 );
 	}
 
 	/**
@@ -64,6 +68,28 @@ class Reviews {
 	}
 
 	/**
+	 * Set the default maximum value and offer a filter to adjust.
+	 *
+	 * Uses a per-request cache so the filter is only applied once.
+	 *
+	 * @return int
+	 */
+	private function set_reviews_maximum_value(): int {
+		if ( null !== $this->reviews_max_value ) {
+			return $this->reviews_max_value;
+		}
+
+		/**
+		 * Filter to set the maximum value for the review stars blocks leveraging block bindings.
+		 *
+		 * @param int $max_review_value The maximum value for review stars. Default 5.
+		 */
+		$this->reviews_max_value = (int) apply_filters( 'mediapress_config_reviews_max_default_binding_value', 5 );
+
+		return $this->reviews_max_value;
+	}
+
+	/**
 	 * Register the Reviews post type and meta
 	 *
 	 * @return void
@@ -73,6 +99,7 @@ class Reviews {
 			return;
 		}
 
+		$this->set_reviews_maximum_value();
 		$this->register_reviews_post_type();
 		$this->register_reviews_meta();
 		$this->register_review_stars_binding_source();
@@ -300,14 +327,7 @@ class Reviews {
 				return $review_stars_value;
 
 			case 'mediapress_config_reviews_content_max_rating':
-				/**
-				 * Filter to set the maximum value for the review stars blocks leveraging block bindings.
-				 *
-				 * @param int $max_review_value The maximum value for review stars. Default 5.
-				 * @param int $post_id          The post ID.
-				 */
-				$review_stars_max_value = apply_filters( 'mediapress_config_reviews_max_default_binding_value', self::REVIEWS_MAX_VALUE, $post_id );
-				return $review_stars_max_value;
+				return $this->reviews_max_value;
 
 			default:
 				return null;
@@ -412,5 +432,114 @@ class Reviews {
 		}
 
 		return $post_types;
+	}
+
+	/**
+	 * Outputs Review schema on singular Review entries when Yoast is inactive.
+	 *
+	 * @return void
+	 */
+	public function output_reviews_structured_data(): void {
+		// Limit the output of the structured data. Allow Yoast SEO to replace manual output.
+		if ( ! $this->is_reviews_enabled() || ! is_singular( 'reviews' ) || defined( 'WPSEO_VERSION' ) ) {
+			return;
+		}
+
+		$post_id       = get_queried_object_id();
+		$review_schema = $this->build_review_schema_data( $post_id );
+
+		if ( [] === $review_schema ) {
+			return;
+		}
+
+		echo '<script type="application/ld+json" class="mediapress-config-schema-review">';
+		echo wp_json_encode( $review_schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
+		echo '</script>';
+	}
+
+	/**
+	 * Builds Review schema data for a Review post.
+	 *
+	 * @param int $post_id The current post ID.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function build_review_schema_data( int $post_id ): array {
+		if ( $post_id <= 0 || 'reviews' !== get_post_type( $post_id ) ) {
+			return [];
+		}
+
+		$rating_value = (int) get_post_meta( $post_id, 'mediapress_config_reviews_content_rating', true );
+		if ( $rating_value <= 0 ) {
+			$rating_value = 3;
+		}
+
+		$post_author_id = (int) get_post_field( 'post_author', $post_id );
+		$post_url       = get_permalink( $post_id );
+
+		return [
+			'@context'      => 'https://schema.org',
+			'@type'         => 'Review',
+			'@id'           => $post_url . '#/schema/review',
+			'url'           => $post_url,
+			'name'          => get_the_title( $post_id ),
+			'reviewBody'    => wp_strip_all_tags( (string) get_the_excerpt( $post_id ) ),
+			'datePublished' => get_post_time( 'c', true, $post_id ),
+			'dateModified'  => get_post_modified_time( 'c', true, $post_id ),
+			'author'        => [
+				'@type' => 'Person',
+				'name'  => get_the_author_meta( 'display_name', $post_author_id ),
+			],
+			'itemReviewed'  => [
+				'@type' => 'CreativeWork',
+				'name'  => get_the_title( $post_id ),
+			],
+			'reviewRating'  => [
+				'@type'       => 'Rating',
+				'ratingValue' => $rating_value,
+				'bestRating'  => $this->reviews_max_value,
+				'worstRating' => 0,
+			],
+		];
+	}
+
+	/**
+	 * Appends Review schema to Yoast's graph for singular Review entries.
+	 *
+	 * @param array $graph The current schema graph.
+	 *
+	 * @return array The updated schema graph.
+	 */
+	public function apply_reviews_structured_data( array $graph ): array {
+		if ( ! $this->is_reviews_enabled() || ! is_singular( 'reviews' ) ) {
+			return $graph;
+		}
+
+		$post_id       = get_queried_object_id();
+		$review_schema = $this->build_review_schema_data( $post_id );
+
+		if ( [] === $review_schema ) {
+			return $graph;
+		}
+
+		// Avoid duplication of Review schema if already present.
+		foreach ( $graph as $graph_piece ) {
+			if ( ! is_array( $graph_piece ) ) {
+				continue;
+			}
+
+			$types = $graph_piece['@type'] ?? null;
+			if ( is_string( $types ) && 'Review' === $types ) {
+				return $graph;
+			}
+
+			if ( is_array( $types ) && in_array( 'Review', $types, true ) ) {
+				return $graph;
+			}
+		}
+
+		$graph[] = $review_schema;
+
+		return $graph;
 	}
 }
