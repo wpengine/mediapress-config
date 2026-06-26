@@ -60,6 +60,7 @@ class Recipes {
 		$this->register_recipes_post_type();
 		$this->register_recipes_meta();
 		$this->register_recipes_diet_taxonomy();
+		$this->register_recipes_block_pattern_categories();
 	}
 
 	/**
@@ -136,6 +137,24 @@ class Recipes {
 			$slug,
 			$args
 		);
+	}
+
+	/**
+	 * Register Recipes Block Pattern Categories.
+	 *
+	 * @return void
+	 */
+	public function register_recipes_block_pattern_categories(): void {
+
+		$block_pattern_categories = array(
+			'recipes' => array(
+				'label' => __( 'Recipes', 'mediapress-theme' ),
+			),
+		);
+
+		foreach ( $block_pattern_categories as $name => $properties ) {
+			register_block_pattern_category( $name, $properties );
+		}
 	}
 
 	/**
