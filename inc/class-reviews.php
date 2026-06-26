@@ -494,7 +494,7 @@ class Reviews {
 			'dateModified'  => get_post_modified_time( 'c', true, $post_id ),
 			'author'        => [
 				'@type' => 'Person',
-				'name'  => isset( $mediapress_author_name ) ? $mediapress_author_name : the_author_meta( 'display_name' ),
+				'name'  => isset( $mediapress_author_name ) ? $mediapress_author_name : get_the_author_meta( 'display_name' ),
 			],
 			'itemReviewed'  => [
 				'@type' => 'CreativeWork',
