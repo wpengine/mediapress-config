@@ -335,6 +335,25 @@ class Reviews {
 	}
 
 	/**
+	 * Returns the normalized hook context slug when available.
+	 *
+	 * @param mixed $context Parsed template context.
+	 *
+	 * @return string
+	 */
+	private function get_hook_context_slug( $context ): string {
+		if ( is_array( $context ) && isset( $context['slug'] ) && is_string( $context['slug'] ) ) {
+			return $context['slug'];
+		}
+
+		if ( is_object( $context ) && isset( $context->slug ) && is_string( $context->slug ) ) {
+			return $context->slug;
+		}
+
+		return '';
+	}
+
+	/**
 	 * Hooks Review Stars block before Post Title on singular front-end views.
 	 *
 	 * @param mixed $hooked_block_types Existing block types to hook.
@@ -349,7 +368,9 @@ class Reviews {
 			return $hooked_block_types;
 		}
 
-		if ( 'before' === $relative_position && 'core/post-title' === $anchor_block_type && in_array( $context['slug'], self::REVIEW_STARS_ANCHOR_CONTEXTS, true ) ) {
+		$context_slug = $this->get_hook_context_slug( $context );
+
+		if ( 'before' === $relative_position && 'core/post-title' === $anchor_block_type && '' !== $context_slug && in_array( $context_slug, self::REVIEW_STARS_ANCHOR_CONTEXTS, true ) ) {
 			$hooked_block_types[] = 'mediapress-config/review-stars';
 		}
 
@@ -372,17 +393,19 @@ class Reviews {
 			return $parsed_hooked_block;
 		}
 
+		$context_slug = $this->get_hook_context_slug( $context );
+
 		// Has the hooked block been suppressed by a previous filter?
 		if ( is_null( $parsed_hooked_block ) ) {
 			return $parsed_hooked_block;
 		}
 
 		// Only apply the updated attributes if the block is hooked before a Post Title block.
-		if ( 'core/post-title' === $parsed_anchor_block['blockName'] && 'before' === $relative_position && isset( $context['slug'] ) ) {
+		if ( 'core/post-title' === ( $parsed_anchor_block['blockName'] ?? '' ) && 'before' === $relative_position && '' !== $context_slug ) {
 
 			$hooked_block_attrs = is_array( $parsed_hooked_block['attrs'] ?? null ) ? $parsed_hooked_block['attrs'] : [];
 
-			if ( 'mediapress-theme/hidden-post-header' === $context['slug'] ) {
+			if ( 'mediapress-theme/hidden-post-header' === $context_slug ) {
 				$hooked_block_attrs['layout']       = [
 					'type'           => 'flex',
 					'justifyContent' => 'center',
@@ -408,7 +431,7 @@ class Reviews {
 				$hooked_block_attrs['style']['css'] = '--mediapress-review-stars-icon-block-size: var(--wp--preset--font-size--x-large); --mediapress-review-stars-icon-inline-size: var(--wp--preset--font-size--x-large);';
 			}
 
-			if ( 'mediapress-theme/layout-full-post-featured-image' === $context['slug'] ) {
+			if ( 'mediapress-theme/layout-full-post-featured-image' === $context_slug ) {
 				$hooked_block_attrs['style']        = isset( $hooked_block_attrs['style'] ) && is_array( $hooked_block_attrs['style'] ) ? $hooked_block_attrs['style'] : [];
 				$hooked_block_attrs['style']['css'] = '--mediapress-review-stars-icon-block-size: var(--wp--preset--font-size--xx-large); --mediapress-review-stars-icon-inline-size: var(--wp--preset--font-size--xx-large);';
 			}
