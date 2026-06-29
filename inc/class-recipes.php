@@ -148,11 +148,11 @@ class Recipes {
 	 */
 	public function register_recipes_block_pattern_categories(): void {
 
-		$block_pattern_categories = array(
-			'recipes' => array(
+		$block_pattern_categories = [
+			'recipes' => [
 				'label' => __( 'Recipes', 'mediapress-theme' ),
-			),
-		);
+			],
+		];
 
 		foreach ( $block_pattern_categories as $name => $properties ) {
 			register_block_pattern_category( $name, $properties );
