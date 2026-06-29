@@ -7,7 +7,7 @@ import {
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
- * Edit function for the Collective Audience block
+ * Edit function for the Reviews stars block
  *
  * @param {Object}   props               Properties passed to the function.
  * @param {Object}   props.attributes    Available block attributes.
