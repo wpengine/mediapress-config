@@ -470,7 +470,7 @@ class Recipes {
 			'description'     => get_the_excerpt( $post_id ),
 			'prepTime'        => 'PT' . $recipe_prep_time . 'M',
 			'cookTime'        => 'PT' . $recipe_cook_time . 'M',
-			'totalTime'       => 'PT' . $recipe_prep_time + $recipe_cook_time . 'M',
+			'totalTime'       => 'PT' . ( $recipe_prep_time + $recipe_cook_time ) . 'M',
 			'recipeYield'     => $recipe_serves,
 			'suitableForDiet' => $this->distil_diet_term_names( $post_id ),
 		];
