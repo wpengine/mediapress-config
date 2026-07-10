@@ -19,4 +19,5 @@ function setup(): void {
 	new Utils();
 	new Recipes();
 	new Reviews();
+	new Post_Terms();
 }
