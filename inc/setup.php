@@ -20,4 +20,5 @@ function setup(): void {
 	new Recipes();
 	new Reviews();
 	new Post_Terms();
+	new Register_Block_Binding_Source();
 }
