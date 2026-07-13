@@ -1,0 +1,21 @@
+.wp-block-mediapress-config-query-filter-taxonomy .query-filter__fieldset {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wp-block-mediapress-config-query-filter-taxonomy .query-filter__legend {
+  font-weight: 600;
+  margin-block-end: 0.5em;
+}
+
+.wp-block-mediapress-config-query-filter-taxonomy .query-filter__option {
+  align-items: center;
+  cursor: pointer;
+  display: flex;
+  gap: 0.5em;
+}
+
+.wp-block-mediapress-config-query-filter-taxonomy .query-filter__optioninput[type='checkbox'] {
+  cursor: pointer;
+}
