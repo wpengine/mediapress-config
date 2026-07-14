@@ -72,6 +72,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 		'data-wp-context'     => $context,
 	]
 );
+
 ?>
 <div <?php echo wp_kses_data($wrapper_attributes); ?>>
 	<div class="mediapress-query-filter__options-outer">
