@@ -33,7 +33,7 @@ export default function Edit({ attributes, setAttributes }) {
 				<p className="mediapress-query-filter__label">{label}</p>
 				<FilterOptions
 					options={sortOptions}
-					includeAll="false"
+					includeAll={false}
 					inputType="radio"
 				/>
 			</div>
