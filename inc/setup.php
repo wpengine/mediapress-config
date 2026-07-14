@@ -17,4 +17,5 @@ function setup(): void {
 	new MediaPress();
 	new Settings();
 	new Utils();
+	new Query_Loop_Filters();
 }
