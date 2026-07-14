@@ -3,14 +3,15 @@
 import { __ } from '@wordpress/i18n';
 
 /**
- * Render query filter checkbox elements.
+ * Render query filter option elements.
  *
  * @param {Object} props            Component props.
- * @param {Object} props.terms      The terms of the selected taxonomy.
+ * @param {Object} props.options    The filter options to select from.
  * @param {Object} props.includeAll Whether the All option should be displayed.
+ * @param {Object} props.inputType  The input type.
  */
-const FilterCheckboxes = ({ terms, includeAll }) => {
-	if (!terms || !Array.isArray(terms) || terms.length === 0) {
+const FilterOptions = ({ options, includeAll, inputType }) => {
+	if (!options || !Array.isArray(options) || options.length === 0) {
 		return null;
 	}
 
@@ -24,25 +25,25 @@ const FilterCheckboxes = ({ terms, includeAll }) => {
 							key="all"
 						>
 							<input
-								type="checkbox"
+								type={inputType}
 								name="taxonomy-filter"
 								value="all"
 							/>
 							{__('All', 'mediapress-config')}
 						</label>
 					)}
-					{terms.map((term) => {
+					{options.map((option) => {
 						return (
 							<label
 								className="mediapress-query-filter__option"
-								key={term.id}
+								key={option.id}
 							>
 								<input
-									type="checkbox"
+									type={inputType}
 									name="taxonomy-filter"
-									value={term.id}
+									value={option.id}
 								/>
-								{term.name}
+								{option.name}
 							</label>
 						);
 					})}
@@ -52,4 +53,4 @@ const FilterCheckboxes = ({ terms, includeAll }) => {
 	);
 };
 
-export default FilterCheckboxes;
+export default FilterOptions;

@@ -4,6 +4,7 @@ import Edit from './edit';
 import './style.scss';
 
 registerBlockType(metadata.name, {
+	icon: 'filter',
 	edit: Edit,
 	save: () => null,
 });

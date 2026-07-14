@@ -64,10 +64,10 @@ $context = wp_json_encode( [ 'param' => $query_param, 'queryId' => $is_custom ? 
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	[
-		'class'                        => 'mediapress-query-filter mediapress-query-filter--taxonomy',
+		'class'                        => 'mediapress-query-filter',
 		'data-wp-interactive'          => 'mediapress-config/query-filter-taxonomy',
 		'data-wp-context'              => $context,
-		'data-wp-on-document--keydown' => "actions.handleKeyDown"
+		'data-wp-on-document--keydown' => 'mediapress-config/query-filter::actions.handleKeyDown'
 	]
 );
 
@@ -98,21 +98,21 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	<div class="mediapress-query-filter__options-outer">
 		<button
 			type="button"
-			id="search-<?php echo esc_attr($taxonomy_slug); ?>"
+			id="query-filter-<?php echo esc_attr($taxonomy_slug); ?>"
 			class="mediapress-query-filter__trigger"
 			aria-expanded="false"
 			aria-haspopup="listbox"
-			aria-controls="search-<?php echo esc_attr($taxonomy_slug); ?>-options"
-			data-wp-on--click="actions.toggleOptionsDisplay"
-			data-wp-on-document--click="actions.clickOutsideTrigger">
+			aria-controls="query-filter-<?php echo esc_attr($taxonomy_slug); ?>-options"
+			data-wp-on--click="mediapress-config/query-filter::actions.toggleOptionsDisplay"
+			data-wp-on-document--click="mediapress-config/query-filter::actions.clickOutsideTrigger">
 			<?php echo esc_html($label); ?>
 		</button>
-		<div class="mediapress-query-filter__options" id="search-<?php echo esc_attr($taxonomy_slug); ?>-options" aria-hidden="true">
-			<fieldset class="mediapress-query-filter__fieldset" id="search-<?php echo esc_attr($taxonomy_slug); ?>-options">
+		<div class="mediapress-query-filter__options" id="query-filter-<?php echo esc_attr($taxonomy_slug); ?>-options" aria-hidden="true">
+			<fieldset class="mediapress-query-filter__fieldset">
 				<?php if ( $include_all ) : ?>
 					<label class="mediapress-query-filter__option">
 						<input
-							type="checkbox"
+							type="<?php echo esc_attr($displayType); ?>"
 							name="<?php echo esc_attr( $query_param ); ?>[]"
 							value="all"
 							<?php checked( empty( $current_terms ) ); ?>
@@ -129,7 +129,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 					<?php $term_value = $term->$term_value_key; ?>
 					<label class="mediapress-query-filter__option">
 						<input
-							type="checkbox"
+							type="<?php echo esc_attr($displayType); ?>"
 							name="<?php echo esc_attr( $query_param ); ?>[]"
 							value="<?php echo esc_attr( (string) $term_value ); ?>"
 							<?php checked( in_array( $term_value, $current_terms, true ) ); // phpcs:ignore WordPress.PHP.StrictInArray.FoundNonStrictFalse ?>

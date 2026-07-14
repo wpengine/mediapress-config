@@ -10,9 +10,8 @@ import {
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
-import FilterCheckboxes from './components/FilterCheckboxes';
-import FilterSelect from './components/FilterSelect';
-import FilterLinks from './components/FilterLinks';
+import FilterOptions from '../../components/FilterOptions';
+import FilterLinks from '../../components/FilterLinks';
 
 export default function Edit({ attributes, setAttributes }) {
 	const { taxonomy, showLabel, label, includeAll, termDisplayType } =
@@ -26,7 +25,7 @@ export default function Edit({ attributes, setAttributes }) {
 	}, []);
 
 	const blockProps = useBlockProps({
-		className: 'mediapress-query-filter mediapress-query-filter--taxonomy',
+		className: 'mediapress-query-filter',
 	});
 
 	const taxonomyOptions = taxonomies
@@ -60,15 +59,6 @@ export default function Edit({ attributes, setAttributes }) {
 		[selectedTaxonomy]
 	);
 
-	const FILTER_COMPONENTS = {
-		checkbox: FilterCheckboxes,
-		select: FilterSelect,
-		link: FilterLinks,
-	};
-
-	const FilterDisplay =
-		FILTER_COMPONENTS[termDisplayType] || FilterCheckboxes;
-
 	return (
 		<>
 			<InspectorControls>
@@ -97,7 +87,6 @@ export default function Edit({ attributes, setAttributes }) {
 							onChange={(val) => setAttributes({ label: val })}
 						/>
 					)}
-
 					<SelectControl
 						label={__(
 							'Taxonomy term display style',
@@ -105,8 +94,8 @@ export default function Edit({ attributes, setAttributes }) {
 						)}
 						value={termDisplayType}
 						options={[
-							{ label: 'Checkboxes', value: 'checkbox' },
-							{ label: 'Select menu', value: 'select' },
+							{ label: 'Multi select', value: 'checkbox' },
+							{ label: 'Single select', value: 'radio' },
 							{ label: 'Links', value: 'link' },
 						]}
 						onChange={(val) =>
@@ -144,7 +133,15 @@ export default function Edit({ attributes, setAttributes }) {
 						{displayLabel}
 					</p>
 				)}
-				<FilterDisplay terms={taxonomyTerms} includeAll={includeAll} />
+				{termDisplayType === 'link' ? (
+					<FilterLinks options={taxonomyTerms} />
+				) : (
+					<FilterOptions
+						options={taxonomyTerms}
+						includeAll={includeAll}
+						inputType={termDisplayType}
+					/>
+				)}
 			</div>
 		</>
 	);

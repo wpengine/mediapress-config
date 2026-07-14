@@ -1,4 +1,5 @@
 import { store, getContext } from '@wordpress/interactivity';
+import '../../utils/query-filter.js';
 
 function buildUrl(urlParam, values) {
 	const currentSearch = window.location.search.slice(1);
@@ -23,7 +24,7 @@ function buildUrl(urlParam, values) {
 	);
 }
 
-const { actions } = store('mediapress-config/query-filter-taxonomy', {
+store('mediapress-config/query-filter-taxonomy', {
 	actions: {
 		/**
 		 * Filter the query using the checkbox filter items.
@@ -112,73 +113,6 @@ const { actions } = store('mediapress-config/query-filter-taxonomy', {
 			const { actions: routerActions } =
 				yield import('@wordpress/interactivity-router');
 			yield routerActions.navigate(url);
-		},
-		/**
-		 * Expand / collapse an filter display.
-		 *
-		 * @param {Object} event The click event.
-		 */
-		toggleOptionsDisplay(event) {
-			const optionsDisplayTrigger = event?.target;
-			const optionsContainer = optionsDisplayTrigger.nextElementSibling;
-			const optionsDisplayTriggerExpanded =
-				optionsDisplayTrigger.getAttribute('aria-expanded') === 'true';
-			const optionsContainsVisible =
-				optionsContainer.getAttribute('aria-hidden') === 'true';
-
-			optionsDisplayTrigger.setAttribute(
-				'aria-expanded',
-				!optionsDisplayTriggerExpanded
-			);
-
-			optionsContainer.setAttribute(
-				'aria-hidden',
-				!optionsContainsVisible
-			);
-		},
-		/**
-		 * Handles keydown event outside of the context.
-		 *
-		 * @param {Object} event The keydown event.
-		 */
-		handleKeyDown(event) {
-			if (event.key === 'Escape') {
-				const filterOptions = document.querySelectorAll(
-					'.mediapress-query-filter__options-outer:has(button[aria-expanded="true"]'
-				);
-				if (filterOptions.length > 0) {
-					filterOptions.forEach((container) => {
-						actions.closeFilterOptionContainer(container);
-					});
-				}
-			}
-		},
-		clickOutsideTrigger(event) {
-			const filterOptions = document.querySelectorAll(
-				'.mediapress-query-filter__options-outer:has(button[aria-expanded="true"]'
-			);
-			if (filterOptions.length > 0) {
-				filterOptions.forEach((container) => {
-					if (!container.contains(event.target)) {
-						actions.closeFilterOptionContainer(container);
-					}
-				});
-			}
-		},
-		/**
-		 * Updates aria values within filter container to close.
-		 *
-		 * @param {HTMLElement} container The filter option container element.
-		 */
-		closeFilterOptionContainer(container) {
-			const containerTrigger = container.querySelector(
-				'button[aria-expanded="true"]'
-			);
-			const containerOptions = container.querySelector(
-				'.mediapress-query-filter__options[aria-hidden="false"]'
-			);
-			containerTrigger.setAttribute('aria-expanded', 'false');
-			containerOptions.setAttribute('aria-hidden', 'true');
 		},
 	},
 });
