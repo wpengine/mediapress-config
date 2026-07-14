@@ -93,7 +93,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 						<input
 							type="<?php echo esc_html( $displayType ); ?>"
 							name="post_type[]"
-							value=""
+							value="all"
 							<?php checked( empty( $current_types ) ); ?>
 							data-wp-on--change="actions.applyFilter"
 						/>
@@ -104,7 +104,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 					<label class="mediapress-query-filter__option">
 						<input
 							type="<?php echo esc_html( $displayType ); ?>"
-							name="sort"
+							name="post_type[]"
 							value="<?php echo esc_attr( $option->name ); ?>"
 							<?php checked( in_array( $option->name, $current_types, true ) ); ?>
 							data-wp-on--change="actions.applyFilter"
