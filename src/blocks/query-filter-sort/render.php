@@ -1,0 +1,73 @@
+<?php
+/**
+ * Query Filter: Sort block render.
+ *
+ * @package MediaPress_Config
+ */
+
+wp_enqueue_script_module( '@wordpress/interactivity-router' );
+
+$label        = ! empty( $attributes['label'] ) ? $attributes['label'] : __( 'Sort by', 'mediapress-config' );
+$query_id    = $block->context['queryId'] ?? null;
+$is_custom   = $query_id !== null && empty( $block->context['query']['inherit'] );
+$prefix      = $is_custom ? 'query-' . $query_id . '-' : '';
+$current_sort = sanitize_key( isset( $_GET[ $prefix . 'sort' ] ) ? $_GET[ $prefix . 'sort' ] : 'relevance' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+
+$sort_options = [
+	'relevance' => __( 'Relevance', 'mediapress-config' ),
+	'newest'    => __( 'Newest first', 'mediapress-config' ),
+	'oldest'    => __( 'Oldest first', 'mediapress-config' ),
+];
+
+if ( ! array_key_exists( $current_sort, $sort_options ) ) {
+	$current_sort = 'relevance';
+}
+
+$context = wp_json_encode(
+	[
+		'param'        => 'sort',
+		'defaultValue' => 'relevance',
+		'queryId'      => $is_custom ? $query_id : null,
+	]
+);
+
+$wrapper_attributes = get_block_wrapper_attributes(
+	[
+		'class'               => 'mediapress-query-filter',
+		'data-wp-interactive' => 'mediapress-config/query-filter-sort',
+		'data-wp-context'     => $context,
+	]
+);
+
+?>
+<div <?php echo wp_kses_data($wrapper_attributes); ?>>
+	<div class="mediapress-query-filter__options-outer">
+		<button
+			type="button"
+			id="query-filter-sort"
+			class="mediapress-query-filter__trigger"
+			aria-expanded="false"
+			aria-haspopup="listbox"
+			aria-controls="query-filter-sort-options"
+			data-wp-on--click="mediapress-config/query-filter::actions.toggleOptionsDisplay"
+			data-wp-on-document--click="mediapress-config/query-filter::actions.clickOutsideTrigger">
+			<?php echo esc_html($label); ?>
+		</button>
+		<div class="mediapress-query-filter__options" id="query-filter-sort-options" aria-hidden="true">
+			<fieldset class="mediapress-query-filter__fieldset">
+				<?php foreach ( $sort_options as $option => $option_label ) : ?>
+					<label class="mediapress-query-filter__option">
+						<input
+							type="radio"
+							name="sort"
+							value="<?php echo esc_attr( $option ); ?>"
+							<?php checked( $current_sort, $option ); ?>
+							data-wp-on--change="actions.applyFilter"
+						/>
+						<?php echo esc_html( $option_label ); ?>
+					</label>
+				<?php endforeach; ?>
+			</fieldset>
+		</div>
+	</div>
+</div>
