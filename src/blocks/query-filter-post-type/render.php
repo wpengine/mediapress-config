@@ -7,10 +7,10 @@
 
 wp_enqueue_script_module( '@wordpress/interactivity-router' );
 
-$label        = ! empty( $attributes['label'] ) ? $attributes['label'] : __( 'Content type', 'mediapress-config' );
-$include_all  = isset( $attributes['includeAll'] ) ? (bool) $attributes['includeAll'] : true;
+$label         = ! empty( $attributes['label'] ) ? $attributes['label'] : __( 'Content type', 'mediapress-config' );
+$include_all   = isset( $attributes['includeAll'] ) ? (bool) $attributes['includeAll'] : true;
 $allowed_types = ! empty( $attributes['allowedTypes'] ) ? (array) $attributes['allowedTypes'] : [];
-$displayType = ! empty( $attributes['optionDisplayType'] ) ? $attributes['optionDisplayType'] : 'checkbox';
+$displayType   = ! empty( $attributes['optionDisplayType'] ) ? $attributes['optionDisplayType'] : 'checkbox';
 
 $post_types = get_post_types(
 	[
@@ -21,6 +21,7 @@ $post_types = get_post_types(
 );
 
 $builtin_included = [ 'post', 'page' ];
+
 foreach ( $builtin_included as $slug ) {
 	$type = get_post_type_object( $slug );
 	if ( $type ) {
@@ -55,7 +56,7 @@ $is_custom = $query_id !== null && empty( $block->context['query']['inherit'] );
 $prefix    = $is_custom ? 'query-' . $query_id . '-' : '';
 
 // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-$raw_types   = isset( $_GET[ $prefix . 'post_type' ] ) ? (array) $_GET[ $prefix . 'post_type' ] : [];
+$raw_types     = isset( $_GET[ $prefix . 'post_type' ] ) ? (array) $_GET[ $prefix . 'post_type' ] : [];
 $current_types = array_map( 'sanitize_key', $raw_types );
 
 if ( ! $include_all && empty( $current_types ) ) {

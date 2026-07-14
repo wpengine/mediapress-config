@@ -9,7 +9,8 @@ wp_enqueue_script_module( '@wordpress/interactivity-router' );
 
 $taxonomy_slug = ! empty( $attributes['taxonomy'] ) ? sanitize_key( $attributes['taxonomy'] ) : 'category';
 $include_all   = isset( $attributes['includeAll'] ) ? (bool) $attributes['includeAll'] : true;
-$showLabel   = isset( $attributes['showLabel'] ) ? (bool) $attributes['showLabel'] : true;
+$showLabel     = isset( $attributes['showLabel'] ) ? (bool) $attributes['showLabel'] : true;
+$displayType   = ! empty( $attributes['termDisplayType'] ) ? $attributes['termDisplayType'] : 'checkbox';
 
 $taxonomy = get_taxonomy( $taxonomy_slug );
 if ( ! $taxonomy ) {
@@ -24,8 +25,6 @@ $terms = get_terms(
 		'hide_empty' => true,
 	]
 );
-
-$displayType = ! empty( $attributes['termDisplayType'] ) ? $attributes['termDisplayType'] : 'checkbox';
 
 if ( is_wp_error( $terms ) || empty( $terms ) ) {
 	return;
@@ -84,16 +83,16 @@ $wrapper_attributes = get_block_wrapper_attributes(
 				$term_slug = $term->slug;
 				$term_value = $term->term_id;
 		?>
-		<button
-			class="mediapress-query-filter__link <?php if (in_array( $term_value, $current_terms, true )) { esc_attr_e('mediapress-query-filter__link--active'); } ?>"
-			title="<?php printf( __('Filter by %s'), esc_attr( $term_name )); ?>"
-			data-wp-on--click="actions.applyLinkFilter"
-			data-value="<?php echo esc_attr( (string) $term_value ); ?>"
-		><?php echo esc_attr( $term_name ); ?></button>
+			<button
+				class="mediapress-query-filter__link <?php if (in_array( $term_value, $current_terms, true )) { esc_attr_e('mediapress-query-filter__link--active'); } ?>"
+				title="<?php printf( __('Filter by %s'), esc_attr( $term_name )); ?>"
+				data-wp-on--click="actions.applyLinkFilter"
+				data-value="<?php echo esc_attr( (string) $term_value ); ?>"
+			>
+				<?php echo esc_attr( $term_name ); ?>
+			</button>
 		<?php endforeach; ?>
 	</nav>
-	<?php } else if ($displayType === 'select') { ?>
-	<p>Display select menu</p>
 	<?php } else { ?>
 	<div class="mediapress-query-filter__options-outer">
 		<button
@@ -104,7 +103,8 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			aria-haspopup="listbox"
 			aria-controls="query-filter-<?php echo esc_attr($taxonomy_slug); ?>-options"
 			data-wp-on--click="mediapress-config/query-filter::actions.toggleOptionsDisplay"
-			data-wp-on-document--click="mediapress-config/query-filter::actions.clickOutsideTrigger">
+			data-wp-on-document--click="mediapress-config/query-filter::actions.clickOutsideTrigger"
+		>
 			<?php echo esc_html($label); ?>
 		</button>
 		<div class="mediapress-query-filter__options" id="query-filter-<?php echo esc_attr($taxonomy_slug); ?>-options" aria-hidden="true">
@@ -124,7 +124,6 @@ $wrapper_attributes = get_block_wrapper_attributes(
 						?>
 					</label>
 				<?php endif; ?>
-
 				<?php foreach ( $terms as $term ) : ?>
 					<?php $term_value = $term->$term_value_key; ?>
 					<label class="mediapress-query-filter__option">

@@ -8,9 +8,9 @@
 wp_enqueue_script_module( '@wordpress/interactivity-router' );
 
 $label        = ! empty( $attributes['label'] ) ? $attributes['label'] : __( 'Sort by', 'mediapress-config' );
-$query_id    = $block->context['queryId'] ?? null;
-$is_custom   = $query_id !== null && empty( $block->context['query']['inherit'] );
-$prefix      = $is_custom ? 'query-' . $query_id . '-' : '';
+$query_id     = $block->context['queryId'] ?? null;
+$is_custom    = $query_id !== null && empty( $block->context['query']['inherit'] );
+$prefix       = $is_custom ? 'query-' . $query_id . '-' : '';
 $current_sort = sanitize_key( isset( $_GET[ $prefix . 'sort' ] ) ? $_GET[ $prefix . 'sort' ] : 'relevance' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 
 $sort_options = [

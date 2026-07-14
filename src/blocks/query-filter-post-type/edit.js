@@ -24,6 +24,11 @@ export default function Edit({ attributes, setAttributes }) {
 		className: 'mediapress-query-filter',
 	});
 
+	/**
+	 * Allows filtering of allowed post types within the Editor selection.
+	 *
+	 * @param {Array} postTypes Array of allowed post types for selection.
+	 */
 	const filteredTypes = applyFilters(
 		'mediapress-config-query-filter-allowed-post-types',
 		postTypes
@@ -47,7 +52,7 @@ export default function Edit({ attributes, setAttributes }) {
 	 * @param {string}  slug    The slug of the post type.
 	 * @param {boolean} checked The checked status of the post type.
 	 */
-	function toggleType(slug, checked) {
+	const toggleType = (slug, checked) => {
 		if (checked) {
 			setAttributes({ allowedTypes: [...allowedTypes, slug] });
 		} else {
@@ -55,7 +60,13 @@ export default function Edit({ attributes, setAttributes }) {
 				allowedTypes: allowedTypes.filter((t) => t !== slug),
 			});
 		}
-	}
+	};
+
+	// Filter to only show allowed post types (empty = all types).
+	const displayedTypes =
+		allowedTypes.length > 0
+			? filteredTypes.filter((type) => allowedTypes.includes(type.slug))
+			: filteredTypes;
 
 	return (
 		<>
@@ -120,7 +131,7 @@ export default function Edit({ attributes, setAttributes }) {
 			<div {...blockProps}>
 				<p className="mediapress-query-filter__label">{label}</p>
 				<FilterOptions
-					options={filteredTypes}
+					options={displayedTypes}
 					includeAll={includeAll}
 					inputType={optionDisplayType}
 				/>
