@@ -15,26 +15,40 @@ const FilterCheckboxes = ({ terms, includeAll }) => {
 	}
 
 	return (
-		<fieldset className="query-filter__fieldset">
-			{includeAll && (
-				<label className="query-filter__option" key="all">
-					<input type="checkbox" name="taxonomy-filter" value="all" />
-					{__('All', 'mediapress-config')}
-				</label>
-			)}
-			{terms.map((term) => {
-				return (
-					<label className="query-filter__option" key={term.id}>
-						<input
-							type="checkbox"
-							name="taxonomy-filter"
-							value={term.id}
-						/>
-						{term.name}
-					</label>
-				);
-			})}
-		</fieldset>
+		<div className="mediapress-query-filter__options-outer">
+			<div className="mediapress-query-filter__options">
+				<fieldset className="mediapress-query-filter__fieldset">
+					{includeAll && (
+						<label
+							className="mediapress-query-filter__option"
+							key="all"
+						>
+							<input
+								type="checkbox"
+								name="taxonomy-filter"
+								value="all"
+							/>
+							{__('All', 'mediapress-config')}
+						</label>
+					)}
+					{terms.map((term) => {
+						return (
+							<label
+								className="mediapress-query-filter__option"
+								key={term.id}
+							>
+								<input
+									type="checkbox"
+									name="taxonomy-filter"
+									value={term.id}
+								/>
+								{term.name}
+							</label>
+						);
+					})}
+				</fieldset>
+			</div>
+		</div>
 	);
 };
 

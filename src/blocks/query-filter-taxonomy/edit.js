@@ -15,7 +15,8 @@ import FilterSelect from './components/FilterSelect';
 import FilterLinks from './components/FilterLinks';
 
 export default function Edit({ attributes, setAttributes }) {
-	const { taxonomy, label, includeAll, termDisplayType } = attributes;
+	const { taxonomy, showLabel, label, includeAll, termDisplayType } =
+		attributes;
 
 	const taxonomies = useSelect((select) => {
 		return select('core').getTaxonomies({
@@ -24,7 +25,9 @@ export default function Edit({ attributes, setAttributes }) {
 		});
 	}, []);
 
-	const blockProps = useBlockProps();
+	const blockProps = useBlockProps({
+		className: 'mediapress-query-filter mediapress-query-filter--taxonomy',
+	});
 
 	const taxonomyOptions = taxonomies
 		? taxonomies
@@ -81,12 +84,20 @@ export default function Edit({ attributes, setAttributes }) {
 							onChange={(val) => setAttributes({ taxonomy: val })}
 						/>
 					)}
-					<InputControl
-						label={__('Label', 'mediapress-config')}
-						placeholder={selectedTaxonomy?.name}
-						value={label}
-						onChange={(val) => setAttributes({ label: val })}
+					<ToggleControl
+						label={__('Show Label', 'mediapress-config')}
+						checked={showLabel}
+						onChange={(val) => setAttributes({ showLabel: val })}
 					/>
+					{showLabel && (
+						<InputControl
+							label={__('Label', 'mediapress-config')}
+							placeholder={selectedTaxonomy?.name}
+							value={label}
+							onChange={(val) => setAttributes({ label: val })}
+						/>
+					)}
+
 					<SelectControl
 						label={__(
 							'Taxonomy term display style',
@@ -128,7 +139,11 @@ export default function Edit({ attributes, setAttributes }) {
 				</PanelBody>
 			</InspectorControls>
 			<div {...blockProps}>
-				<p className="query-filter__editor-label">{displayLabel}</p>
+				{showLabel && (
+					<p className="mediapress-query-filter__label">
+						{displayLabel}
+					</p>
+				)}
 				<FilterDisplay terms={taxonomyTerms} includeAll={includeAll} />
 			</div>
 		</>

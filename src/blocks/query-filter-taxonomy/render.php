@@ -9,6 +9,7 @@ wp_enqueue_script_module( '@wordpress/interactivity-router' );
 
 $taxonomy_slug = ! empty( $attributes['taxonomy'] ) ? sanitize_key( $attributes['taxonomy'] ) : 'category';
 $include_all   = isset( $attributes['includeAll'] ) ? (bool) $attributes['includeAll'] : true;
+$showLabel   = isset( $attributes['showLabel'] ) ? (bool) $attributes['showLabel'] : true;
 
 $taxonomy = get_taxonomy( $taxonomy_slug );
 if ( ! $taxonomy ) {
@@ -36,8 +37,13 @@ $param_map   = [
 ];
 $query_param = isset( $param_map[ $taxonomy_slug ] ) ? $param_map[ $taxonomy_slug ] : $taxonomy_slug;
 
+$query_id  = $block->context['queryId'] ?? null;
+$is_custom = $query_id !== null && empty( $block->context['query']['inherit'] );
+$prefix    = $is_custom ? 'query-' . $query_id . '-' : '';
+$param_key = $prefix . $query_param;
+
 // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
-$raw_terms = isset( $_GET[ $query_param ] ) ? (array) $_GET[ $query_param ] : [];
+$raw_terms = isset( $_GET[ $param_key ] ) ? (array) $_GET[ $param_key ] : [];
 
 if ( in_array( $query_param, [ 'cat' ], true ) ) {
 	$current_terms = array_map( 'absint', $raw_terms );
@@ -54,20 +60,24 @@ if ( ! $include_all && empty( $current_terms ) ) {
 	$current_terms = [ $first_term->$term_value_key ];
 }
 
-$context = wp_json_encode( [ 'param' => $query_param ] );
+$context = wp_json_encode( [ 'param' => $query_param, 'queryId' => $is_custom ? $query_id : null ] );
 
 $wrapper_attributes = get_block_wrapper_attributes(
 	[
-		'class'               => 'query-filter query-filter--taxonomy',
-		'data-wp-interactive' => 'mediapress-config/query-filter-taxonomy',
-		'data-wp-context'     => $context,
+		'class'                        => 'mediapress-query-filter mediapress-query-filter--taxonomy',
+		'data-wp-interactive'          => 'mediapress-config/query-filter-taxonomy',
+		'data-wp-context'              => $context,
+		'data-wp-on-document--keydown' => "actions.handleKeyDown"
 	]
 );
 
 ?>
 <div <?php echo wp_kses_data($wrapper_attributes); ?>>
 	<?php if ($displayType === 'link') { ?>
-	<nav class="query-filter__links">
+	<?php if ($showLabel) { ?>
+	<p class="mediapress-query-filter__label"><?php echo esc_html( $label ); ?></p>
+	<?php } ?>
+	<nav class="mediapress-query-filter__links">
 		<?php
 			foreach ( $terms as $term ) :
 				$term_name = $term->name;
@@ -75,7 +85,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 				$term_value = $term->term_id;
 		?>
 		<button
-			class="query-filter__link <?php if (in_array( $term_value, $current_terms, true )) { esc_attr_e('query-filter__link--active'); } ?>"
+			class="mediapress-query-filter__link <?php if (in_array( $term_value, $current_terms, true )) { esc_attr_e('mediapress-query-filter__link--active'); } ?>"
 			title="<?php printf( __('Filter by %s'), esc_attr( $term_name )); ?>"
 			data-wp-on--click="actions.applyLinkFilter"
 			data-value="<?php echo esc_attr( (string) $term_value ); ?>"
@@ -85,40 +95,51 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	<?php } else if ($displayType === 'select') { ?>
 	<p>Display select menu</p>
 	<?php } else { ?>
-	<fieldset class="query-filter__fieldset">
-		<?php if ( $label ) : ?>
-			<legend class="query-filter__legend"><?php echo esc_html( $label ); ?></legend>
-		<?php endif; ?>
+	<div class="mediapress-query-filter__options-outer">
+		<button
+			type="button"
+			id="search-<?php echo esc_attr($taxonomy_slug); ?>"
+			class="mediapress-query-filter__trigger"
+			aria-expanded="false"
+			aria-haspopup="listbox"
+			aria-controls="search-<?php echo esc_attr($taxonomy_slug); ?>-options"
+			data-wp-on--click="actions.toggleOptionsDisplay"
+			data-wp-on-document--click="actions.clickOutsideTrigger">
+			<?php echo esc_html($label); ?>
+		</button>
+		<div class="mediapress-query-filter__options" id="search-<?php echo esc_attr($taxonomy_slug); ?>-options" aria-hidden="true">
+			<fieldset class="mediapress-query-filter__fieldset" id="search-<?php echo esc_attr($taxonomy_slug); ?>-options">
+				<?php if ( $include_all ) : ?>
+					<label class="mediapress-query-filter__option">
+						<input
+							type="checkbox"
+							name="<?php echo esc_attr( $query_param ); ?>[]"
+							value="all"
+							<?php checked( empty( $current_terms ) ); ?>
+							data-wp-on--change="actions.applyCheckboxFilter"
+						/>
+						<?php
+						/* translators: %s: taxonomy label */
+						printf( esc_html__( 'All %s', 'mediapress-config' ), esc_html( strtolower( $taxonomy->label ) ) );
+						?>
+					</label>
+				<?php endif; ?>
 
-		<?php if ( $include_all ) : ?>
-			<label class="query-filter__option">
-				<input
-					type="checkbox"
-					name="<?php echo esc_attr( $query_param ); ?>[]"
-					value="all"
-					<?php checked( empty( $current_terms ) ); ?>
-					data-wp-on--change="actions.applyCheckboxFilter"
-				/>
-				<?php
-				/* translators: %s: taxonomy label */
-				printf( esc_html__( 'All %s', 'mediapress-config' ), esc_html( strtolower( $taxonomy->label ) ) );
-				?>
-			</label>
-		<?php endif; ?>
-
-		<?php foreach ( $terms as $term ) : ?>
-			<?php $term_value = $term->$term_value_key; ?>
-			<label class="query-filter__option">
-				<input
-					type="checkbox"
-					name="<?php echo esc_attr( $query_param ); ?>[]"
-					value="<?php echo esc_attr( (string) $term_value ); ?>"
-					<?php checked( in_array( $term_value, $current_terms, true ) ); // phpcs:ignore WordPress.PHP.StrictInArray.FoundNonStrictFalse ?>
-					data-wp-on--change="actions.applyCheckboxFilter"
-				/>
-				<?php echo esc_html( $term->name ); ?>
-			</label>
-		<?php endforeach; ?>
-	</fieldset>
+				<?php foreach ( $terms as $term ) : ?>
+					<?php $term_value = $term->$term_value_key; ?>
+					<label class="mediapress-query-filter__option">
+						<input
+							type="checkbox"
+							name="<?php echo esc_attr( $query_param ); ?>[]"
+							value="<?php echo esc_attr( (string) $term_value ); ?>"
+							<?php checked( in_array( $term_value, $current_terms, true ) ); // phpcs:ignore WordPress.PHP.StrictInArray.FoundNonStrictFalse ?>
+							data-wp-on--change="actions.applyCheckboxFilter"
+						/>
+						<?php echo esc_html( $term->name ); ?>
+					</label>
+				<?php endforeach; ?>
+			</fieldset>
+		</div>
+	</div>
 	<?php } ?>
 </div>

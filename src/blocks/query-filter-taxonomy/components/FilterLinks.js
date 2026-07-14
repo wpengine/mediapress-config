@@ -14,11 +14,11 @@ const FilterLinks = ({ terms }) => {
 			{terms.map((term) => {
 				return (
 					<button
-						className="query-filter__link"
+						className="mediapress-query-filter__link"
 						key={term.id}
 						data-term-id={term.id}
 					>
-						<p>{term.name}</p>
+						{term.name}
 					</button>
 				);
 			})}
