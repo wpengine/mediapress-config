@@ -1,5 +1,5 @@
 .navigation__burger .wp-block-navigation__responsive-container {
-  --mediapress-config-burger-menu-overlay-background: #000000;
+  --mediapress-config-burger-menu-overlay-background: rgba(0, 0, 0, 0.4);
 
   background-color: var(--mediapress-config-burger-menu-overlay-background) !important;
   max-block-size: 100dvh;
