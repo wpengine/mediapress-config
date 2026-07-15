@@ -39,5 +39,23 @@ class Register_Meta {
 				'label'             => __( 'Featured Quote', 'mediapress-config' ),
 			]
 		);
+
+		/**
+		 * Post Featured Quote Avatar meta.
+		 *
+		 * Example usage with block bindings within patterns.
+		 */
+		register_meta(
+			'post',
+			'mediapress_config_featured_quote_avatar',
+			[
+				'single'            => true,
+				'default'           => '',
+				'show_in_rest'      => true,
+				'type'              => 'string',
+				'sanitize_callback' => 'sanitize_textarea_field',
+				'label'             => __( 'Featured Quote Avatar', 'mediapress-config' ),
+			]
+		);
 	}
 }

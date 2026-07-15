@@ -19,4 +19,7 @@ function setup(): void {
 	new Utils();
 	new Recipes();
 	new Reviews();
+	new Register_Block_Binding_Source();
+	new Image_Lazy_Load();
+	new Featured_Image_Preload();
 }

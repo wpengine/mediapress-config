@@ -42,6 +42,7 @@ class MediaPress {
 			],
 			'fields'  => [
 				'mediapress_config_featured_quote',
+				'mediapress_config_featured_quote_avatar',
 			],
 		];
 
@@ -54,6 +55,18 @@ class MediaPress {
 			'source'      => [
 				'type' => 'postMeta',
 				'key'  => 'mediapress_config_featured_quote',
+			],
+		];
+
+		// Register the Featured Quote Avatar field.
+		$config['fields'][] = [
+			'name'        => 'mediapress_config_featured_quote_avatar',
+			'type'        => 'image',
+			'label'       => __( 'Featured Quote Avatar', 'mediapress' ),
+			'description' => __( 'The featured quote avatar of this article', 'mediapress' ),
+			'source'      => [
+				'type' => 'postMeta',
+				'key'  => 'mediapress_config_featured_quote_avatar',
 			],
 		];
 
