@@ -38,7 +38,7 @@ class MediaPress {
 			'label'   => __( 'Featured Content', 'mediapress' ),
 			'context' => [
 				'type' => 'postType',
-				'key'  => [ 'post' ],
+				'key'  => [ 'post', 'reviews' ],
 			],
 			'fields'  => [
 				'mediapress_config_featured_quote',
