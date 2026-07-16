@@ -16,8 +16,12 @@ namespace MediaPress_Config;
  */
 class Query_Loop_Filters {
 
+	/**
+	 * Constructor.
+	 */
 	public function __construct() {
 		add_filter( 'query_loop_block_query_vars', [ $this, 'apply_filter_params' ], 10, 2 );
+		add_action( 'pre_get_posts', [ $this, 'apply_inherit_date_filter' ] );
 	}
 
 	/**
@@ -26,13 +30,14 @@ class Query_Loop_Filters {
 	 *
 	 * @param array     $query WP_Query args built from block attributes.
 	 * @param \WP_Block $block The Query Loop block being rendered.
+	 *
 	 * @return array Modified WP_Query args.
 	 */
 	public function apply_filter_params( array $query, \WP_Block $block ): array {
 		$query_id = $block->context['queryId'] ?? null;
 		$inherit  = $block->context['query']['inherit'] ?? false;
 
-		if ( $query_id === null || $inherit ) {
+		if ( null === $query_id || $inherit ) {
 			return $query;
 		}
 
@@ -47,6 +52,11 @@ class Query_Loop_Filters {
 
 	/**
 	 * Applies taxonomy filter params (cat[], tag[], custom taxonomy slugs) to the query.
+	 *
+	 * @param array  $query The Query.
+	 * @param string $prefix The query ID prefix.
+	 *
+	 * @retun The modified Query.
 	 */
 	private function apply_taxonomy_filters( array $query, string $prefix ): array {
 		$tax_query = $query['tax_query'] ?? [];
@@ -104,6 +114,11 @@ class Query_Loop_Filters {
 
 	/**
 	 * Applies sort filter param to the query.
+	 *
+	 * @param array  $query The Query.
+	 * @param string $prefix The query ID prefix.
+	 *
+	 * @retun The modified Query.
 	 */
 	private function apply_sort_filter( array $query, string $prefix ): array {
 		$sort = isset( $_GET[ $prefix . 'sort' ] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -122,31 +137,82 @@ class Query_Loop_Filters {
 	}
 
 	/**
-	 * Applies date range filter params to the query.
+	 * Applies date range filter params to a scoped (non-inherit) query.
+	 *
+	 * @param array  $query The Query.
+	 * @param string $prefix The query ID prefix.
+	 *
+	 * @retun The modified Query.
 	 */
 	private function apply_date_filter( array $query, string $prefix ): array {
-		$max_year  = (int) gmdate( 'Y' );
-		$date_from = isset( $_GET[ $prefix . 'date_from' ] ) ? (int) $_GET[ $prefix . 'date_from' ] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
-		$date_to   = isset( $_GET[ $prefix . 'date_to' ] ) ? (int) $_GET[ $prefix . 'date_to' ] : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
+		$date_from = $this->read_date_param( $prefix . 'date_from' );
+		$date_to   = $this->read_date_param( $prefix . 'date_to' );
+		$clause    = $this->build_date_query_clause( $date_from, $date_to );
 
-		if ( $date_from < 1900 || $date_from > $max_year ) {
-			$date_from = 0;
-		}
-		if ( $date_to < 1900 || $date_to > $max_year ) {
-			$date_to = 0;
-		}
-
-		if ( $date_from || $date_to ) {
-			$date_query = [ 'inclusive' => true ];
-			if ( $date_from ) {
-				$date_query['after'] = [ 'year' => $date_from ];
-			}
-			if ( $date_to ) {
-				$date_query['before'] = [ 'year' => $date_to ];
-			}
-			$query['date_query'] = [ $date_query ];
+		if ( $clause ) {
+			$query['date_query'] = [ $clause ];
 		}
 
 		return $query;
+	}
+
+	/**
+	 * Applies date range filter params to inherit-mode (main) queries via pre_get_posts.
+	 *
+	 * @param \WP_Query $query The current query object.
+	 */
+	public function apply_inherit_date_filter( \WP_Query $query ): void {
+		if ( is_admin() || ! $query->is_main_query() ) {
+			return;
+		}
+
+		$date_from = $this->read_date_param( 'date_from' );
+		$date_to   = $this->read_date_param( 'date_to' );
+		$clause    = $this->build_date_query_clause( $date_from, $date_to );
+
+		if ( $clause ) {
+			$query->set( 'date_query', [ $clause ] );
+		}
+	}
+
+	/**
+	 * Reads a single date URL param, validates it as an ISO date no later than today.
+	 *
+	 * @param string $key The $_GET key to read.
+	 *
+	 * @return string A valid YYYY-MM-DD string, or empty string if invalid.
+	 */
+	private function read_date_param( string $key ): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
+		$value = isset( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : '';
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) || $value > gmdate( 'Y-m-d' ) ) {
+			return '';
+		}
+		return $value;
+	}
+
+	/**
+	 * Builds a WP date_query clause from validated ISO date strings.
+	 *
+	 * @param string $date_from YYYY-MM-DD or empty.
+	 * @param string $date_to   YYYY-MM-DD or empty.
+	 *
+	 * @return array|null A date_query clause array, or null if no dates are set.
+	 */
+	private function build_date_query_clause( string $date_from, string $date_to ): ?array {
+		if ( '' === $date_from && '' === $date_to ) {
+			return null;
+		}
+
+		$clause = [ 'inclusive' => true ];
+
+		if ( '' !== $date_from ) {
+			$clause['after'] = $date_from;
+		}
+		if ( '' !== $date_to ) {
+			$clause['before'] = $date_to;
+		}
+
+		return $clause;
 	}
 }

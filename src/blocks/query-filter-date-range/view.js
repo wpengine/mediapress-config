@@ -1,0 +1,68 @@
+import { store, getContext, getElement } from '@wordpress/interactivity';
+import { buildUrlParam } from '../../utils/query-filter.js';
+
+function buildDateRangeUrl(dateFrom, dateTo, queryId) {
+	const fromParam = buildUrlParam('date_from', queryId);
+	const toParam = buildUrlParam('date_to', queryId);
+
+	const parts = window.location.search
+		.slice(1)
+		.split('&')
+		.filter(Boolean)
+		.filter((part) => {
+			const key = decodeURIComponent(part.split('=')[0]);
+			return key !== fromParam && key !== toParam;
+		});
+
+	if (dateFrom) {
+		parts.push(fromParam + '=' + encodeURIComponent(dateFrom));
+	}
+	if (dateTo) {
+		parts.push(toParam + '=' + encodeURIComponent(dateTo));
+	}
+
+	const search = parts.length ? '?' + parts.join('&') : '';
+	return (
+		window.location.origin +
+		window.location.pathname +
+		search +
+		window.location.hash
+	);
+}
+
+store('mediapress-config/query-filter-date-range', {
+	actions: {
+		*applyPreset() {
+			const { ref } = getElement();
+			const label = ref.closest('[data-preset-from]');
+			const presetFrom = label?.dataset.presetFrom || '';
+			const presetTo = label?.dataset.presetTo || '';
+			const { queryId } = getContext();
+
+			const url = buildDateRangeUrl(presetFrom, presetTo, queryId);
+			const { actions } = yield import('@wordpress/interactivity-router');
+			yield actions.navigate(url);
+		},
+		showCustomRange() {
+			const context = getContext();
+			context.showCustomRange = true;
+		},
+		*applyCustomRange() {
+			const { ref } = getElement();
+			const blockEl = ref.closest(
+				'[data-wp-interactive="mediapress-config/query-filter-date-range"]'
+			);
+			const fromInput = blockEl?.querySelector('input[name="date_from"]');
+			const toInput = blockEl?.querySelector('input[name="date_to"]');
+			const { queryId } = getContext();
+
+			const url = buildDateRangeUrl(
+				fromInput?.value || '',
+				toInput?.value || '',
+				queryId
+			);
+			const { actions } = yield import('@wordpress/interactivity-router');
+			yield actions.navigate(url);
+		},
+	},
+});
