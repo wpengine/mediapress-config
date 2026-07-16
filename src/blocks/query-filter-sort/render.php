@@ -9,8 +9,8 @@ wp_enqueue_script_module( '@wordpress/interactivity-router' );
 
 $label        = ! empty( $attributes['label'] ) ? $attributes['label'] : __( 'Sort by', 'mediapress-config' );
 $query_id     = $block->context['queryId'] ?? null;
-$is_custom    = $query_id !== null && empty( $block->context['query']['inherit'] );
-$prefix       = $is_custom ? 'query-' . $query_id . '-' : '';
+$is_scoped    = $query_id !== null && empty( $block->context['query']['inherit'] );
+$prefix       = $is_scoped ? 'query-' . $query_id . '-' : '';
 $current_sort = sanitize_key( isset( $_GET[ $prefix . 'sort' ] ) ? $_GET[ $prefix . 'sort' ] : 'relevance' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 
 $sort_options = [
@@ -23,11 +23,13 @@ if ( ! array_key_exists( $current_sort, $sort_options ) ) {
 	$current_sort = 'relevance';
 }
 
+$block_id = 'query-filter-sort' . ( $is_scoped ? '-' . $query_id : '' );
+
 $context = wp_json_encode(
 	[
 		'param'        => 'sort',
 		'defaultValue' => 'relevance',
-		'queryId'      => $is_custom ? $query_id : null,
+		'queryId'      => $is_scoped ? $query_id : null,
 	]
 );
 
@@ -44,16 +46,16 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	<div class="mediapress-query-filter__options-outer">
 		<button
 			type="button"
-			id="query-filter-sort"
+			id="<?php echo esc_attr( $block_id ); ?>"
 			class="mediapress-query-filter__trigger"
 			aria-expanded="false"
 			aria-haspopup="listbox"
-			aria-controls="query-filter-sort-options"
+			aria-controls="<?php echo esc_attr( $block_id ); ?>-options"
 			data-wp-on--click="mediapress-config/query-filter::actions.toggleOptionsDisplay"
 			data-wp-on-document--click="mediapress-config/query-filter::actions.clickOutsideTrigger">
 			<?php echo esc_html($label); ?>
 		</button>
-		<div class="mediapress-query-filter__options" id="query-filter-sort-options" aria-hidden="true">
+		<div class="mediapress-query-filter__options" id="<?php echo esc_attr( $block_id ); ?>-options" aria-hidden="true">
 			<fieldset class="mediapress-query-filter__fieldset">
 				<?php foreach ( $sort_options as $option => $option_label ) : ?>
 					<label class="mediapress-query-filter__option">

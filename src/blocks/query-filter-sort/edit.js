@@ -4,17 +4,17 @@ import { __ } from '@wordpress/i18n';
 
 import FilterOptions from '../../components/FilterOptions';
 
+const sortOptions = [
+	{ id: 'relevance', name: __('Relevance', 'mediapress-config') },
+	{ id: 'newest', name: __('Newest first', 'mediapress-config') },
+	{ id: 'oldest', name: __('Oldest first', 'mediapress-config') },
+];
+
 export default function Edit({ attributes, setAttributes }) {
 	const { label } = attributes;
 	const blockProps = useBlockProps({
 		className: 'mediapress-query-filter',
 	});
-
-	const sortOptions = [
-		{ id: 'relevance', name: __('Relevance', 'mediapress-config') },
-		{ id: 'newest', name: __('Newest first', 'mediapress-config') },
-		{ id: 'oldest', name: __('Oldest first', 'mediapress-config') },
-	];
 
 	return (
 		<>

@@ -34,9 +34,9 @@ store('mediapress-config/query-filter-date-range', {
 	actions: {
 		*applyPreset() {
 			const { ref } = getElement();
-			const label = ref.closest('[data-preset-from]');
-			const presetFrom = label?.dataset.presetFrom || '';
-			const presetTo = label?.dataset.presetTo || '';
+			const presetLabel = ref.closest('[data-preset-from]');
+			const presetFrom = presetLabel?.dataset.presetFrom || '';
+			const presetTo = presetLabel?.dataset.presetTo || '';
 			const { queryId } = getContext();
 
 			const url = buildDateRangeUrl(presetFrom, presetTo, queryId);

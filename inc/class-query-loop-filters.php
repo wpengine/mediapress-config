@@ -66,10 +66,12 @@ class Query_Loop_Filters {
 		$tax_query = $query['tax_query'] ?? [];
 
 		// category uses term IDs; post_tag and custom taxonomies use slugs.
-		$cat_key    = $prefix . 'cat';
-		$cat_values = isset( $_GET[ $cat_key ] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			? array_values( array_filter( array_map( 'absint', (array) $_GET[ $cat_key ] ) ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$cat_key = $prefix . 'cat';
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Reading URL params for public query filtering, no data modification.
+		$cat_values = isset( $_GET[ $cat_key ] )
+			? array_values( array_filter( array_map( 'absint', (array) $_GET[ $cat_key ] ) ) )
 			: [];
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( ! empty( $cat_values ) ) {
 			$tax_query[] = [
@@ -79,10 +81,12 @@ class Query_Loop_Filters {
 			];
 		}
 
-		$tag_key    = $prefix . 'tag';
-		$tag_values = isset( $_GET[ $tag_key ] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			? array_values( array_filter( array_map( 'sanitize_key', (array) $_GET[ $tag_key ] ) ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		$tag_key = $prefix . 'tag';
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Reading URL params for public query filtering, no data modification.
+		$tag_values = isset( $_GET[ $tag_key ] )
+			? array_values( array_filter( array_map( 'sanitize_key', (array) $_GET[ $tag_key ] ) ) )
 			: [];
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( ! empty( $tag_values ) ) {
 			$tax_query[] = [
@@ -93,10 +97,11 @@ class Query_Loop_Filters {
 		}
 
 		// Check all registered non-builtin taxonomies.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Reading URL params for public query filtering, no data modification.
 		foreach ( get_taxonomies( [ '_builtin' => false ] ) as $tax_slug ) {
 			$key    = $prefix . $tax_slug;
-			$values = isset( $_GET[ $key ] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-				? array_values( array_filter( array_map( 'sanitize_key', (array) $_GET[ $key ] ) ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+			$values = isset( $_GET[ $key ] )
+				? array_values( array_filter( array_map( 'sanitize_key', (array) $_GET[ $key ] ) ) )
 				: [];
 
 			if ( ! empty( $values ) ) {
@@ -107,10 +112,11 @@ class Query_Loop_Filters {
 				];
 			}
 		}
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( count( $tax_query ) > ( isset( $query['tax_query'] ) ? count( $query['tax_query'] ) : 0 ) ) {
 			$tax_query['relation'] = 'AND';
-			$query['tax_query']    = $tax_query;
+			$query['tax_query']    = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Intentional taxonomy filtering for Query Loop blocks.
 		}
 
 		return $query;
@@ -125,9 +131,11 @@ class Query_Loop_Filters {
 	 * @retun The modified Query.
 	 */
 	private function apply_sort_filter( array $query, string $prefix ): array {
-		$sort = isset( $_GET[ $prefix . 'sort' ] ) // phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			? sanitize_key( $_GET[ $prefix . 'sort' ] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Reading URL params for public query filtering, no data modification.
+		$sort = isset( $_GET[ $prefix . 'sort' ] )
+			? sanitize_key( $_GET[ $prefix . 'sort' ] )
 			: '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
 		if ( 'newest' === $sort ) {
 			$query['orderby'] = 'date';

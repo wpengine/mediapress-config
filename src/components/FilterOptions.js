@@ -26,7 +26,7 @@ const FilterOptions = ({ options, includeAll, inputType }) => {
 						>
 							<input
 								type={inputType}
-								name="taxonomy-filter"
+								name="options-filter"
 								value="all"
 							/>
 							{__('All', 'mediapress-config')}
@@ -40,7 +40,7 @@ const FilterOptions = ({ options, includeAll, inputType }) => {
 							>
 								<input
 									type={inputType}
-									name="taxonomy-filter"
+									name="options-filter"
 									value={option.id}
 								/>
 								{option.name}

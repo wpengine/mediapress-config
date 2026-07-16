@@ -9,13 +9,13 @@ wp_enqueue_script_module( '@wordpress/interactivity-router' );
 
 $taxonomy_slug = ! empty( $attributes['taxonomy'] ) ? sanitize_key( $attributes['taxonomy'] ) : 'category';
 $include_all   = isset( $attributes['includeAll'] ) ? (bool) $attributes['includeAll'] : true;
-$showLabel     = isset( $attributes['showLabel'] ) ? (bool) $attributes['showLabel'] : true;
-$displayType   = ! empty( $attributes['termDisplayType'] ) ? $attributes['termDisplayType'] : 'checkbox';
+$show_label    = isset( $attributes['showLabel'] ) ? (bool) $attributes['showLabel'] : true;
+$display_type  = ! empty( $attributes['termDisplayType'] ) ? $attributes['termDisplayType'] : 'checkbox';
 
 $taxonomy = get_taxonomy( $taxonomy_slug );
-if ( ! $taxonomy ) {
+if ( ! $taxonomy ) :
 	return;
-}
+endif;
 
 $label = ! empty( $attributes['label'] ) ? $attributes['label'] : $taxonomy->label;
 
@@ -26,9 +26,9 @@ $terms = get_terms(
 	]
 );
 
-if ( is_wp_error( $terms ) || empty( $terms ) ) {
+if ( is_wp_error( $terms ) || empty( $terms ) ) :
 	return;
-}
+endif;
 
 $param_map   = [
 	'category' => 'cat',
@@ -44,20 +44,20 @@ $param_key = $prefix . $query_param;
 // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
 $raw_terms = isset( $_GET[ $param_key ] ) ? (array) $_GET[ $param_key ] : [];
 
-if ( in_array( $query_param, [ 'cat' ], true ) ) {
+if ( in_array( $query_param, [ 'cat' ], true ) ) :
 	$current_terms = array_map( 'absint', $raw_terms );
 	$current_terms = array_filter( $current_terms );
 	$term_value_key = 'term_id';
-} else {
+else :
 	$current_terms = array_map( 'sanitize_text_field', $raw_terms );
 	$current_terms = array_filter( $current_terms );
 	$term_value_key = 'slug';
-}
+endif;
 
-if ( ! $include_all && empty( $current_terms ) ) {
+if ( ! $include_all && empty( $current_terms ) ) :
 	$first_term    = reset( $terms );
 	$current_terms = [ $first_term->$term_value_key ];
-}
+endif;
 
 $context = wp_json_encode( [ 'param' => $query_param, 'queryId' => $is_custom ? $query_id : null ] );
 
@@ -72,38 +72,38 @@ $wrapper_attributes = get_block_wrapper_attributes(
 
 ?>
 <div <?php echo wp_kses_data($wrapper_attributes); ?>>
-	<?php if ($displayType === 'link') { ?>
-	<?php if ($showLabel) { ?>
+	<?php if ( $display_type === 'link' ) : ?>
+	<?php if ( $show_label ) : ?>
 	<p class="mediapress-query-filter__label"><?php echo esc_html( $label ); ?></p>
-	<?php } ?>
+	<?php endif; ?>
 	<nav class="mediapress-query-filter__links">
 		<?php if ( $include_all ) : ?>
 			<button
-				class="mediapress-query-filter__link mediapress-query-filter__link--active"
-				title="<?php esc_html__( 'Display all entires', 'mediapress-config' ); ?>"
+				class="mediapress-query-filter__link <?php echo empty( $current_terms ) ? 'mediapress-query-filter__link--active' : ''; ?>"
+				title="<?php esc_attr_e( 'Display all entries', 'mediapress-config' ); ?>"
 				data-wp-on--click="actions.applyLinkFilter"
 				data-value="all"
 			>
-				<?php echo esc_html__( 'All', 'mediapress-config' ); ?>
+				<?php esc_html_e( 'All', 'mediapress-config' ); ?>
 			</button>
 		<?php endif; ?>
 		<?php
 			foreach ( $terms as $term ) :
 				$term_name = $term->name;
 				$term_slug = $term->slug;
-				$term_value = $term->term_id;
+				$term_value = $term->$term_value_key;
 		?>
 			<button
-				class="mediapress-query-filter__link <?php if (in_array( $term_value, $current_terms, true )) { esc_attr_e('mediapress-query-filter__link--active'); } ?>"
-				title="<?php printf( __('Filter by %s'), esc_attr( $term_name )); ?>"
+				class="mediapress-query-filter__link <?php if (in_array( $term_value, $current_terms, true )) : echo 'mediapress-query-filter__link--active'; endif; ?>"
+				title="<?php echo esc_attr( sprintf( __('Filter by %s', 'mediapress-config'), $term_name )); ?>"
 				data-wp-on--click="actions.applyLinkFilter"
 				data-value="<?php echo esc_attr( (string) $term_value ); ?>"
 			>
-				<?php echo esc_attr( $term_name ); ?>
+				<?php echo esc_html( $term_name ); ?>
 			</button>
 		<?php endforeach; ?>
 	</nav>
-	<?php } else { ?>
+	<?php else : ?>
 	<div class="mediapress-query-filter__options-outer">
 		<button
 			type="button"
@@ -122,7 +122,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 				<?php if ( $include_all ) : ?>
 					<label class="mediapress-query-filter__option">
 						<input
-							type="<?php echo esc_attr($displayType); ?>"
+							type="<?php echo esc_attr($display_type); ?>"
 							name="<?php echo esc_attr( $query_param ); ?>[]"
 							value="all"
 							<?php checked( empty( $current_terms ) ); ?>
@@ -138,7 +138,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 					<?php $term_value = $term->$term_value_key; ?>
 					<label class="mediapress-query-filter__option">
 						<input
-							type="<?php echo esc_attr($displayType); ?>"
+							type="<?php echo esc_attr($display_type); ?>"
 							name="<?php echo esc_attr( $query_param ); ?>[]"
 							value="<?php echo esc_attr( (string) $term_value ); ?>"
 							<?php checked( in_array( $term_value, $current_terms, true ) ); // phpcs:ignore WordPress.PHP.StrictInArray.FoundNonStrictFalse ?>
@@ -150,5 +150,5 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			</fieldset>
 		</div>
 	</div>
-	<?php } ?>
+	<?php endif; ?>
 </div>

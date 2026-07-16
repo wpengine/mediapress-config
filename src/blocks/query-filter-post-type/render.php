@@ -10,7 +10,7 @@ wp_enqueue_script_module( '@wordpress/interactivity-router' );
 $label         = ! empty( $attributes['label'] ) ? $attributes['label'] : __( 'Type', 'mediapress-config' );
 $include_all   = isset( $attributes['includeAll'] ) ? (bool) $attributes['includeAll'] : true;
 $allowed_types = ! empty( $attributes['allowedTypes'] ) ? (array) $attributes['allowedTypes'] : [];
-$displayType   = ! empty( $attributes['optionDisplayType'] ) ? $attributes['optionDisplayType'] : 'checkbox';
+$display_type  = ! empty( $attributes['optionDisplayType'] ) ? $attributes['optionDisplayType'] : 'checkbox';
 
 $post_types = get_post_types(
 	[
@@ -79,21 +79,21 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	<div class="mediapress-query-filter__options-outer">
 		<button
 			type="button"
-			id="query-filter-sort"
+			id="query-filter-post-type"
 			class="mediapress-query-filter__trigger"
 			aria-expanded="false"
 			aria-haspopup="listbox"
-			aria-controls="query-filter-sort-options"
+			aria-controls="query-filter-post-type-options"
 			data-wp-on--click="mediapress-config/query-filter::actions.toggleOptionsDisplay"
 			data-wp-on-document--click="mediapress-config/query-filter::actions.clickOutsideTrigger">
 			<?php echo esc_html($label); ?>
 		</button>
-		<div class="mediapress-query-filter__options" id="query-filter-sort-options" aria-hidden="true">
+		<div class="mediapress-query-filter__options" id="query-filter-post-type-options" aria-hidden="true">
 			<fieldset class="mediapress-query-filter__fieldset">
 				<?php if ( $include_all ) : ?>
 					<label class="mediapress-query-filter__option">
 						<input
-							type="<?php echo esc_html( $displayType ); ?>"
+							type="<?php echo esc_html( $display_type ); ?>"
 							name="post_type[]"
 							value="all"
 							<?php checked( empty( $current_types ) ); ?>
@@ -105,7 +105,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 				<?php foreach ( $post_types as $option ) : ?>
 					<label class="mediapress-query-filter__option">
 						<input
-							type="<?php echo esc_html( $displayType ); ?>"
+							type="<?php echo esc_html( $display_type ); ?>"
 							name="post_type[]"
 							value="<?php echo esc_attr( $option->name ); ?>"
 							<?php checked( in_array( $option->name, $current_types, true ) ); ?>

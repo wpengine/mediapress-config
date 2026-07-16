@@ -15,10 +15,7 @@ const FilterLinks = ({ options, includeAll }) => {
 	return (
 		<nav className="mediapress-query-filter__links">
 			{includeAll && (
-				<button
-					className="mediapress-query-filter__link"
-					data-term-id="all"
-				>
+				<button className="mediapress-query-filter__link">
 					{__('All', 'mediapress-config')}
 				</button>
 			)}
@@ -27,7 +24,6 @@ const FilterLinks = ({ options, includeAll }) => {
 					<button
 						className="mediapress-query-filter__link"
 						key={option.id}
-						data-term-id={option.id}
 					>
 						{option.name}
 					</button>
