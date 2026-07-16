@@ -26,7 +26,10 @@
 	},
 	"supports": {
 		"html": false,
-		"interactivity": true,
+		"interactivity": {
+			"interactive": true,
+			"clientNavigation": true
+		},
 		"color": true,
 		"spacing": {
 			"margin": true,
