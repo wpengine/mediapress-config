@@ -2,7 +2,7 @@ import { store, getContext } from '@wordpress/interactivity';
 import {
 	buildUrlParam,
 	reconstructUrl,
-	syncCheckboxFilter,
+	syncMultiChoiceFilter,
 } from '../../utils/query-filter.js';
 
 store('mediapress-config/query-filter-post-type', {
@@ -25,7 +25,7 @@ store('mediapress-config/query-filter-post-type', {
 					'[data-wp-interactive="mediapress-config/query-filter-post-type"]'
 				) || document;
 
-			const values = syncCheckboxFilter(
+			const values = syncMultiChoiceFilter(
 				blockEl,
 				inputParam,
 				event?.target?.value === 'all'

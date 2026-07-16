@@ -55,7 +55,7 @@ export function reconstructUrl(urlParam, newValues) {
  *
  * @return {string[]} The values to include in the URL — empty when "all" is selected.
  */
-export function syncCheckboxFilter(blockEl, inputParam, isAll) {
+export function syncMultiChoiceFilter(blockEl, inputParam, isAll) {
 	const allCheckbox = blockEl.querySelector(
 		'input[name="' + inputParam + '"][value="all"]'
 	);

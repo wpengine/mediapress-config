@@ -77,6 +77,16 @@ $wrapper_attributes = get_block_wrapper_attributes(
 	<p class="mediapress-query-filter__label"><?php echo esc_html( $label ); ?></p>
 	<?php } ?>
 	<nav class="mediapress-query-filter__links">
+		<?php if ( $include_all ) : ?>
+			<button
+				class="mediapress-query-filter__link mediapress-query-filter__link--active"
+				title="<?php esc_html__( 'Display all entires', 'mediapress-config' ); ?>"
+				data-wp-on--click="actions.applyLinkFilter"
+				data-value="all"
+			>
+				<?php echo esc_html__( 'All', 'mediapress-config' ); ?>
+			</button>
+		<?php endif; ?>
 		<?php
 			foreach ( $terms as $term ) :
 				$term_name = $term->name;

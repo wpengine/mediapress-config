@@ -102,29 +102,22 @@ export default function Edit({ attributes, setAttributes }) {
 							setAttributes({ termDisplayType: val })
 						}
 					/>
-					{termDisplayType !== 'link' && (
-						<ToggleControl
-							label={__(
-								'Include "All" option',
-								'mediapress-config'
-							)}
-							help={
-								includeAll
-									? __(
-											'An "All" option is shown. If unchecked, the first term is selected by default.',
-											'mediapress-config'
-										)
-									: __(
-											'No "All" option. First term is active by default.',
-											'mediapress-config'
-										)
-							}
-							checked={includeAll}
-							onChange={(val) =>
-								setAttributes({ includeAll: val })
-							}
-						/>
-					)}
+					<ToggleControl
+						label={__('Include "All" option', 'mediapress-config')}
+						help={
+							includeAll
+								? __(
+										'An "All" option is shown. If unchecked, the first term is selected by default.',
+										'mediapress-config'
+									)
+								: __(
+										'No "All" option. First term is active by default.',
+										'mediapress-config'
+									)
+						}
+						checked={includeAll}
+						onChange={(val) => setAttributes({ includeAll: val })}
+					/>
 				</PanelBody>
 			</InspectorControls>
 			<div {...blockProps}>
@@ -134,7 +127,10 @@ export default function Edit({ attributes, setAttributes }) {
 					</p>
 				)}
 				{termDisplayType === 'link' ? (
-					<FilterLinks options={taxonomyTerms} />
+					<FilterLinks
+						options={taxonomyTerms}
+						includeAll={includeAll}
+					/>
 				) : (
 					<FilterOptions
 						options={taxonomyTerms}

@@ -2,7 +2,7 @@ import { store, getContext } from '@wordpress/interactivity';
 import {
 	buildUrlParam,
 	reconstructUrl,
-	syncCheckboxFilter,
+	syncMultiChoiceFilter,
 } from '../../utils/query-filter.js';
 
 store('mediapress-config/query-filter-taxonomy', {
@@ -25,7 +25,7 @@ store('mediapress-config/query-filter-taxonomy', {
 					'[data-wp-interactive="mediapress-config/query-filter-taxonomy"]'
 				) || document;
 
-			const values = syncCheckboxFilter(
+			const values = syncMultiChoiceFilter(
 				blockEl,
 				inputParam,
 				event?.target?.value === 'all'
@@ -49,9 +49,11 @@ store('mediapress-config/query-filter-taxonomy', {
 				true
 			);
 			const targetElement = event?.target;
-			const url = reconstructUrl(urlParam, [
-				targetElement.getAttribute('data-value'),
-			]);
+			const targetElementValue = targetElement.getAttribute('data-value');
+
+			const values =
+				targetElementValue === 'all' ? [] : [targetElementValue];
+			const url = reconstructUrl(urlParam, values);
 
 			const blockEl =
 				targetElement.closest(
