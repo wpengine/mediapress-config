@@ -37,8 +37,12 @@ class Query_Loop_Filters {
 		$query_id = $block->context['queryId'] ?? null;
 		$inherit  = $block->context['query']['inherit'] ?? false;
 
-		if ( null === $query_id || $inherit ) {
+		if ( null === $query_id ) {
 			return $query;
+		}
+
+		if ( $inherit ) {
+			return $this->apply_date_filter( $query, '' );
 		}
 
 		$prefix = 'query-' . $query_id . '-';
@@ -147,7 +151,8 @@ class Query_Loop_Filters {
 	private function apply_date_filter( array $query, string $prefix ): array {
 		$date_from = $this->read_date_param( $prefix . 'date_from' );
 		$date_to   = $this->read_date_param( $prefix . 'date_to' );
-		$clause    = $this->build_date_query_clause( $date_from, $date_to );
+
+		$clause = $this->build_date_query_clause( $date_from, $date_to );
 
 		if ( $clause ) {
 			$query['date_query'] = [ $clause ];
@@ -157,7 +162,7 @@ class Query_Loop_Filters {
 	}
 
 	/**
-	 * Applies date range filter params to inherit-mode (main) queries via pre_get_posts.
+	 * Applies date range filter params to inherit-mode queries via pre_get_posts.
 	 *
 	 * @param \WP_Query $query The current query object.
 	 */
@@ -184,8 +189,14 @@ class Query_Loop_Filters {
 	 */
 	private function read_date_param( string $key ): string {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput
-		$value = isset( $_GET[ $key ] ) ? sanitize_text_field( wp_unslash( $_GET[ $key ] ) ) : '';
-		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) || $value > gmdate( 'Y-m-d' ) ) {
+		$raw   = isset( $_GET[ $key ] ) ? $_GET[ $key ] : null;
+		$value = null !== $raw ? sanitize_text_field( wp_unslash( $raw ) ) : '';
+		$today = gmdate( 'Y-m-d' );
+
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {
+			return '';
+		}
+		if ( $value > $today ) {
 			return '';
 		}
 		return $value;
