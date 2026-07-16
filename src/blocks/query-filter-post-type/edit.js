@@ -62,6 +62,8 @@ export default function Edit({ attributes, setAttributes }) {
 		}
 	};
 
+	const displayLabel = label || __('Type', 'mediapress-config');
+
 	// Filter to only show allowed post types (empty = all types).
 	const displayedTypes =
 		allowedTypes.length > 0
@@ -74,41 +76,6 @@ export default function Edit({ attributes, setAttributes }) {
 				<PanelBody
 					title={__('Post Type Filter Settings', 'mediapress-config')}
 				>
-					<TextControl
-						label={__('Label', 'mediapress-config')}
-						value={label}
-						onChange={(val) => setAttributes({ label: val })}
-					/>
-					<ToggleControl
-						label={__('Include "All" option', 'mediapress-config')}
-						help={
-							includeAll
-								? __(
-										'An "All types" option is shown. If unchecked, the first type is selected by default.',
-										'mediapress-config'
-									)
-								: __(
-										'No "All types" option. First type is active by default.',
-										'mediapress-config'
-									)
-						}
-						checked={includeAll}
-						onChange={(val) => setAttributes({ includeAll: val })}
-					/>
-					<SelectControl
-						label={__(
-							'Taxonomy term display style',
-							'mediapress-config'
-						)}
-						value={optionDisplayType}
-						options={[
-							{ label: 'Multi select', value: 'checkbox' },
-							{ label: 'Single select', value: 'radio' },
-						]}
-						onChange={(val) =>
-							setAttributes({ optionDisplayType: val })
-						}
-					/>
 					<p>
 						{__(
 							'Allowed post types (empty = all public types):',
@@ -126,10 +93,46 @@ export default function Edit({ attributes, setAttributes }) {
 							}
 						/>
 					))}
+					<TextControl
+						label={__('Label', 'mediapress-config')}
+						placeholder={__('Type', 'mediapress-config')}
+						value={label}
+						onChange={(val) => setAttributes({ label: val })}
+					/>
+					<SelectControl
+						label={__(
+							'Taxonomy term display style',
+							'mediapress-config'
+						)}
+						value={optionDisplayType}
+						options={[
+							{ label: 'Multi select', value: 'checkbox' },
+							{ label: 'Single select', value: 'radio' },
+						]}
+						onChange={(val) =>
+							setAttributes({ optionDisplayType: val })
+						}
+					/>
+					<ToggleControl
+						label={__('Include "All" option', 'mediapress-config')}
+						help={
+							includeAll
+								? __(
+										'An "All types" option is shown. If unchecked, the first type is selected by default.',
+										'mediapress-config'
+									)
+								: __(
+										'No "All types" option. First type is active by default.',
+										'mediapress-config'
+									)
+						}
+						checked={includeAll}
+						onChange={(val) => setAttributes({ includeAll: val })}
+					/>
 				</PanelBody>
 			</InspectorControls>
 			<div {...blockProps}>
-				<p className="mediapress-query-filter__label">{label}</p>
+				<p className="mediapress-query-filter__label">{displayLabel}</p>
 				<FilterOptions
 					options={displayedTypes}
 					includeAll={includeAll}

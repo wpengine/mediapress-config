@@ -7,7 +7,7 @@
 
 wp_enqueue_script_module( '@wordpress/interactivity-router' );
 
-$label         = ! empty( $attributes['label'] ) ? $attributes['label'] : __( 'Content type', 'mediapress-config' );
+$label         = ! empty( $attributes['label'] ) ? $attributes['label'] : __( 'Type', 'mediapress-config' );
 $include_all   = isset( $attributes['includeAll'] ) ? (bool) $attributes['includeAll'] : true;
 $allowed_types = ! empty( $attributes['allowedTypes'] ) ? (array) $attributes['allowedTypes'] : [];
 $displayType   = ! empty( $attributes['optionDisplayType'] ) ? $attributes['optionDisplayType'] : 'checkbox';
