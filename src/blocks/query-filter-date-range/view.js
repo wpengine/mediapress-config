@@ -32,35 +32,64 @@ function buildDateRangeUrl(dateFrom, dateTo, queryId) {
 
 store('mediapress-config/query-filter-date-range', {
 	actions: {
+		/**
+		 * Filter the query using the selected date range.
+		 */
 		*applyPreset() {
+			const context = getContext();
+			context.showCustomRange = false;
+			context.customRangeActive = false;
+
 			const { ref } = getElement();
 			const presetLabel = ref.closest('[data-preset-from]');
 			const presetFrom = presetLabel?.dataset.presetFrom || '';
 			const presetTo = presetLabel?.dataset.presetTo || '';
-			const { queryId } = getContext();
+			context.triggerLabel =
+				presetLabel?.dataset.presetLabel || context.filterLabel;
 
-			const url = buildDateRangeUrl(presetFrom, presetTo, queryId);
+			const url = buildDateRangeUrl(
+				presetFrom,
+				presetTo,
+				context.queryId
+			);
 			const { actions } = yield import('@wordpress/interactivity-router');
 			yield actions.navigate(url);
 		},
+		/**
+		 * Display the custom date range inputs.
+		 */
 		showCustomRange() {
 			const context = getContext();
 			context.showCustomRange = true;
 		},
+		/**
+		 * Hide the custom date range inputs.
+		 */
+		hideCustomRange() {
+			const context = getContext();
+			context.showCustomRange = false;
+		},
+		/**
+		 * Filter the query using the custom selected date range.
+		 */
 		*applyCustomRange() {
+			const context = getContext();
+			context.customRangeActive = true;
+
 			const { ref } = getElement();
 			const blockEl = ref.closest(
 				'[data-wp-interactive="mediapress-config/query-filter-date-range"]'
 			);
 			const fromInput = blockEl?.querySelector('input[name="date_from"]');
 			const toInput = blockEl?.querySelector('input[name="date_to"]');
-			const { queryId } = getContext();
 
-			const url = buildDateRangeUrl(
-				fromInput?.value || '',
-				toInput?.value || '',
-				queryId
-			);
+			const dateFrom = fromInput?.value || '';
+			const dateTo = toInput?.value || '';
+			context.triggerLabel =
+				[dateFrom, dateTo].filter(Boolean).join(' – ') ||
+				context.filterLabel;
+
+			const url = buildDateRangeUrl(dateFrom, dateTo, context.queryId);
 			const { actions } = yield import('@wordpress/interactivity-router');
 			yield actions.navigate(url);
 		},

@@ -88,8 +88,11 @@ $block_id = 'query-filter-date-range' . ( $is_scoped ? '-' . $query_id : '' );
 
 $context = wp_json_encode(
 	[
-		'queryId'         => $is_scoped ? $query_id : null,
-		'showCustomRange' => $has_custom_dates,
+		'queryId'           => $is_scoped ? $query_id : null,
+		'showCustomRange'   => false,
+		'customRangeActive' => $has_custom_dates,
+		'triggerLabel'      => $trigger_label,
+		'filterLabel'       => $label,
 	]
 );
 
@@ -113,6 +116,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			aria-controls="<?php echo esc_attr( $block_id ); ?>-options"
 			data-wp-on--click="mediapress-config/query-filter::actions.toggleOptionsDisplay"
 			data-wp-on-document--click="mediapress-config/query-filter::actions.clickOutsideTrigger"
+			data-wp-text="context.triggerLabel"
 		>
 			<?php echo esc_html( $trigger_label ); ?>
 		</button>
@@ -122,13 +126,13 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			aria-hidden="true"
 		>
 			<fieldset class="mediapress-query-filter__fieldset">
-				<label class="mediapress-query-filter__option" data-preset-from="" data-preset-to="">
+				<label class="mediapress-query-filter__option" data-preset-from="" data-preset-to="" data-preset-label="<?php echo esc_attr( $label ); ?>">
 					<input
 						type="radio"
 						name="date_range_preset"
 						value="any"
 						<?php checked( $is_any_date ); ?>
-						data-wp-on--change="actions.applyPreset"
+						data-wp-on--click="actions.applyPreset"
 					/>
 					<?php esc_html_e( 'Any date', 'mediapress-config' ); ?>
 				</label>
@@ -137,13 +141,14 @@ $wrapper_attributes = get_block_wrapper_attributes(
 						class="mediapress-query-filter__option"
 						data-preset-from="<?php echo esc_attr( $preset['from'] ); ?>"
 						data-preset-to="<?php echo esc_attr( $preset['to'] ); ?>"
+						data-preset-label="<?php echo esc_attr( $preset['label'] ); ?>"
 					>
 						<input
 							type="radio"
 							name="date_range_preset"
 							value="<?php echo esc_attr( $key ); ?>"
 							<?php checked( $active_preset, $key ); ?>
-							data-wp-on--change="actions.applyPreset"
+							data-wp-on--click="actions.applyPreset"
 						/>
 						<?php echo esc_html( $preset['label'] ); ?>
 					</label>
@@ -154,36 +159,39 @@ $wrapper_attributes = get_block_wrapper_attributes(
 						name="date_range_preset"
 						value="custom"
 						<?php checked( $has_custom_dates ); ?>
-						data-wp-on--change="actions.showCustomRange"
+						data-wp-on--click="actions.showCustomRange"
 					/>
 					<?php esc_html_e( 'Custom range', 'mediapress-config' ); ?>
 				</label>
 			</fieldset>
 			<div
 				class="mediapress-query-filter__custom-range"
-				<?php if ( ! $has_custom_dates ) : ?>hidden<?php endif; ?>
 				data-wp-bind--hidden="!context.showCustomRange"
 			>
-				<label class="mediapress-query-filter__custom-range-label">
-					<span><?php esc_html_e( 'From', 'mediapress-config' ); ?></span>
-					<input
-						class="mediapress-query-filter__date-input"
-						type="date"
-						name="date_from"
-						value="<?php echo '' !== $date_from ? esc_attr( $date_from ) : ''; ?>"
-						max="<?php echo esc_attr( $today ); ?>"
-					/>
-				</label>
-				<label class="mediapress-query-filter__custom-range-label">
-					<span><?php esc_html_e( 'To', 'mediapress-config' ); ?></span>
-					<input
-						class="mediapress-query-filter__date-input"
-						type="date"
-						name="date_to"
-						value="<?php echo '' !== $date_to ? esc_attr( $date_to ) : ''; ?>"
-						max="<?php echo esc_attr( $today ); ?>"
-					/>
-				</label>
+				<button class="mediapress-query-filter__custom-range-close" data-wp-on--click="actions.hideCustomRange"><?php esc_html_e( 'Back', 'mediapress-config' ); ?></button>
+				<div class="mediapress-query-filter__custom-range-labels">
+					<label class="mediapress-query-filter__custom-range-label">
+						<span><?php esc_html_e( 'From', 'mediapress-config' ); ?></span>
+						<input
+							class="mediapress-query-filter__date-input"
+							type="date"
+							name="date_from"
+							value="<?php echo '' !== $date_from ? esc_attr( $date_from ) : ''; ?>"
+							max="<?php echo esc_attr( $today ); ?>"
+						/>
+					</label>
+					<label class="mediapress-query-filter__custom-range-label">
+						<span><?php esc_html_e( 'To', 'mediapress-config' ); ?></span>
+						<input
+							class="mediapress-query-filter__date-input"
+							type="date"
+							name="date_to"
+							value="<?php echo '' !== $date_to ? esc_attr( $date_to ) : ''; ?>"
+							max="<?php echo esc_attr( $today ); ?>"
+							data-wp-on--change="actions.applyCustomRange"
+						/>
+					</label>
+				</div>
 				<button
 					type="button"
 					class="mediapress-query-filter__apply"
