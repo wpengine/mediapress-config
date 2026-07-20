@@ -44,6 +44,16 @@
   position: absolute;
 }
 
+.mediapress-query-filter button.mediapress-query-filter__option {
+  background-color: transparent;
+  border-width: 0;
+}
+
+.mediapress-query-filter .mediapress-query-filter__option:has(:checked),
+.mediapress-query-filter button.mediapress-query-filter__option[aria-pressed="true"] {
+  font-weight: bold;
+}
+
 .mediapress-query-filter .mediapress-query-filter__links {
   align-items: center;
   display: flex;

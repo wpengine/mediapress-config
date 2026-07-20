@@ -1,5 +1,9 @@
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { buildUrlParam, reconstructUrl } from '../../utils/query-filter.js';
+import {
+	buildUrlParam,
+	reconstructUrl,
+	setSelectedOption,
+} from '../../utils/query-filter.js';
 
 store('mediapress-config/query-filter-sort', {
 	actions: {
@@ -14,9 +18,14 @@ store('mediapress-config/query-filter-sort', {
 				context.queryId,
 				false
 			);
+
+			const selectionValue = ref.getAttribute('data-value');
+
+			setSelectedOption(ref);
+
 			const values =
-				ref.value && ref.value !== context.defaultValue
-					? [ref.value]
+				selectionValue && selectionValue !== context.defaultValue
+					? [selectionValue]
 					: [];
 			const url = reconstructUrl(urlParam, values);
 

@@ -1,5 +1,5 @@
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { buildUrlParam } from '../../utils/query-filter.js';
+import { buildUrlParam, setSelectedOption } from '../../utils/query-filter.js';
 
 function buildDateRangeUrl(dateFrom, dateTo, queryId) {
 	const fromParam = buildUrlParam('date_from', queryId);
@@ -30,7 +30,7 @@ function buildDateRangeUrl(dateFrom, dateTo, queryId) {
 	);
 }
 
-const { actions } = store('mediapress-config/query-filter-date-range', {
+store('mediapress-config/query-filter-date-range', {
 	actions: {
 		/**
 		 * Filter the query using the selected date range.
@@ -46,7 +46,7 @@ const { actions } = store('mediapress-config/query-filter-date-range', {
 			context.triggerLabel =
 				presetLabel?.dataset.presetLabel || context.filterLabel;
 
-			actions.setSelectedOption(ref);
+			setSelectedOption(ref);
 
 			const url = buildDateRangeUrl(
 				presetFrom,
@@ -65,7 +65,7 @@ const { actions } = store('mediapress-config/query-filter-date-range', {
 			context.showCustomRange = true;
 
 			const { ref } = getElement();
-			actions.setSelectedOption(ref);
+			setSelectedOption(ref);
 		},
 		/**
 		 * Hide the custom date range inputs.
@@ -98,23 +98,6 @@ const { actions } = store('mediapress-config/query-filter-date-range', {
 			const { actions: routerActions } =
 				yield import('@wordpress/interactivity-router');
 			yield routerActions.navigate(url);
-		},
-		/**
-		 * Deselect current option and select new option.
-		 *
-		 * @param {HTMLElement} element The newly selected option.
-		 */
-		setSelectedOption(element) {
-			const optionsContainer = element.closest(
-				'.mediapress-query-filter__options'
-			);
-			const selectedElements = optionsContainer.querySelectorAll(
-				'button[aria-pressed="true"]'
-			);
-			selectedElements.forEach((selected) => {
-				selected.setAttribute('aria-pressed', false);
-			});
-			element.setAttribute('aria-pressed', true);
 		},
 	},
 });

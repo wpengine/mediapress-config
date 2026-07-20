@@ -3,6 +3,7 @@ import {
 	buildUrlParam,
 	reconstructUrl,
 	syncMultiChoiceFilter,
+	setSelectedOption,
 } from '../../utils/query-filter.js';
 
 store('mediapress-config/query-filter-taxonomy', {
@@ -14,7 +15,10 @@ store('mediapress-config/query-filter-taxonomy', {
 		 */
 		*applyCheckboxFilter(event) {
 			const context = getContext();
-			const inputParam = context.param + '[]';
+			const clickedElement = event.target;
+			const selectedValue =
+				clickedElement?.value ||
+				clickedElement?.getAttribute('data-value');
 			const urlParam = buildUrlParam(
 				context.param,
 				context.queryId,
@@ -25,11 +29,21 @@ store('mediapress-config/query-filter-taxonomy', {
 					'[data-wp-interactive="mediapress-config/query-filter-taxonomy"]'
 				) || document;
 
-			const values = syncMultiChoiceFilter(
-				blockEl,
-				inputParam,
-				event?.target?.value === 'all'
-			);
+			const isSingleSelect = clickedElement.tagName === 'BUTTON';
+			let values;
+
+			if (isSingleSelect) {
+				setSelectedOption(clickedElement);
+				values = selectedValue === 'all' ? [] : [selectedValue];
+			} else {
+				const inputParam = context.param + '[]';
+				values = syncMultiChoiceFilter(
+					blockEl,
+					inputParam,
+					selectedValue === 'all',
+					clickedElement
+				);
+			}
 			const url = reconstructUrl(urlParam, values);
 
 			const { actions } = yield import('@wordpress/interactivity-router');

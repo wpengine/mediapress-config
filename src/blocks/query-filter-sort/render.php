@@ -56,20 +56,19 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			<?php echo esc_html($label); ?>
 		</button>
 		<div class="mediapress-query-filter__options" id="<?php echo esc_attr( $block_id ); ?>-options" aria-hidden="true">
-			<fieldset class="mediapress-query-filter__fieldset">
+			<div class="mediapress-query-filter__fieldset">
 				<?php foreach ( $sort_options as $option => $option_label ) : ?>
-					<label class="mediapress-query-filter__option">
-						<input
-							type="radio"
-							name="sort"
-							value="<?php echo esc_attr( $option ); ?>"
-							<?php checked( $current_sort, $option ); ?>
-							data-wp-on--change="actions.applyFilter"
-						/>
+					<button
+						type="button"
+						class="mediapress-query-filter__option"
+						aria-pressed="<?php echo $current_sort === $option ? 'true' : 'false' ; ?>"
+						data-wp-on--click="actions.applyFilter"
+						data-value="<?php echo esc_attr( $option ); ?>"
+					>
 						<?php echo esc_html( $option_label ); ?>
-					</label>
+					</button>
 				<?php endforeach; ?>
-			</fieldset>
+			</div>
 		</div>
 	</div>
 </div>

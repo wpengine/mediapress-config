@@ -89,6 +89,32 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			<?php echo esc_html($label); ?>
 		</button>
 		<div class="mediapress-query-filter__options" id="query-filter-post-type-options" aria-hidden="true">
+			<?php if ('button' === $display_type) : ?>
+			<div class="mediapress-query-filter__fieldset">
+				<button
+						type="button"
+						class="mediapress-query-filter__option"
+						aria-pressed="<?php echo empty( $current_types ) ? 'true' : 'false' ; ?>"
+						data-name="post_type[]"
+						data-value="all"
+						data-wp-on--click="actions.applyFilter"
+					>
+						<?php esc_html_e( 'All types', 'mediapress-config' ); ?>
+					</button>
+				<?php foreach ( $post_types as $option ) : ?>
+					<button
+						type="button"
+						class="mediapress-query-filter__option"
+						aria-pressed="<?php echo in_array( $option->name, $current_types, true ) ? 'true' : 'false' ; ?>"
+						data-name="post_type[]"
+						data-value="<?php echo esc_attr( $option->name ); ?>"
+						data-wp-on--click="actions.applyFilter"
+					>
+						<?php echo esc_html( $option->label ); ?>
+					</button>
+				<?php endforeach; ?>
+			</div>
+			<?php else : ?>
 			<fieldset class="mediapress-query-filter__fieldset">
 				<?php if ( $include_all ) : ?>
 					<label class="mediapress-query-filter__option">
@@ -115,6 +141,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 					</label>
 				<?php endforeach; ?>
 			</fieldset>
+			<?php endif; ?>
 		</div>
 	</div>
 </div>

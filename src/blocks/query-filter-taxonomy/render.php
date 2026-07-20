@@ -118,6 +118,33 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			<?php echo esc_html($label); ?>
 		</button>
 		<div class="mediapress-query-filter__options" id="query-filter-<?php echo esc_attr($taxonomy_slug); ?>-options" aria-hidden="true">
+			<?php if ('button' === $display_type) : ?>
+			<div class="mediapress-query-filter__fieldset">
+				<button
+						type="button"
+						class="mediapress-query-filter__option"
+						aria-pressed="<?php echo empty( $current_types ) ? 'true' : 'false' ; ?>"
+						data-name="<?php echo esc_attr( $query_param ); ?>[]"
+						data-value="all"
+						data-wp-on--click="actions.applyCheckboxFilter"
+					>
+						<?php esc_html_e( 'All types', 'mediapress-config' ); ?>
+					</button>
+				<?php foreach ( $terms as $term ) : ?>
+					<?php $term_value = $term->$term_value_key; ?>
+					<button
+						type="button"
+						class="mediapress-query-filter__option"
+						aria-pressed="<?php echo in_array( $term_value, $current_terms, true ) ? 'true' : 'false' ; ?>"
+						data-name="<?php echo esc_attr( $query_param ); ?>[]"
+						data-value="<?php echo esc_attr( (string) $term_value ); ?>"
+						data-wp-on--click="actions.applyCheckboxFilter"
+					>
+						<?php echo esc_html( $term->name ); ?>
+					</button>
+				<?php endforeach; ?>
+			</div>
+			<?php else : ?>
 			<fieldset class="mediapress-query-filter__fieldset">
 				<?php if ( $include_all ) : ?>
 					<label class="mediapress-query-filter__option">
@@ -148,6 +175,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 					</label>
 				<?php endforeach; ?>
 			</fieldset>
+			<?php endif; ?>
 		</div>
 	</div>
 	<?php endif; ?>

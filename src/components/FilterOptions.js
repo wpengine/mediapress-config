@@ -15,39 +15,55 @@ const FilterOptions = ({ options, includeAll, inputType }) => {
 		return null;
 	}
 
+	const ContainerElement = inputType === 'button' ? 'div' : 'fieldset';
+
+	const OptionElement = ({ option, type, isAllOption = false }) => {
+		if (type === 'button') {
+			return (
+				<button
+					className="mediapress-query-filter__option"
+					value={isAllOption ? 'all' : option.id}
+					type="button"
+				>
+					{isAllOption ? __('All', 'mediapress-config') : option.name}
+				</button>
+			);
+		}
+
+		return (
+			<label className="mediapress-query-filter__option">
+				<input
+					type={inputType}
+					name="options-filter"
+					value={isAllOption ? 'all' : option.id}
+				/>
+				{isAllOption ? __('All', 'mediapress-config') : option.name}
+			</label>
+		);
+	};
+
 	return (
 		<div className="mediapress-query-filter__options-outer">
 			<div className="mediapress-query-filter__options">
-				<fieldset className="mediapress-query-filter__fieldset">
+				<ContainerElement className="mediapress-query-filter__fieldset">
 					{includeAll && (
-						<label
-							className="mediapress-query-filter__option"
+						<OptionElement
 							key="all"
-						>
-							<input
-								type={inputType}
-								name="options-filter"
-								value="all"
-							/>
-							{__('All', 'mediapress-config')}
-						</label>
+							option=""
+							type={inputType}
+							isAllOption={true}
+						/>
 					)}
 					{options.map((option) => {
 						return (
-							<label
-								className="mediapress-query-filter__option"
+							<OptionElement
 								key={option.id}
-							>
-								<input
-									type={inputType}
-									name="options-filter"
-									value={option.id}
-								/>
-								{option.name}
-							</label>
+								option={option}
+								type={inputType}
+							/>
 						);
 					})}
-				</fieldset>
+				</ContainerElement>
 			</div>
 		</div>
 	);

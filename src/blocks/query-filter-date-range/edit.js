@@ -46,7 +46,7 @@ export default function Edit({ attributes, setAttributes }) {
 				<FilterOptions
 					options={dateOptions}
 					includeAll={false}
-					inputType="radio"
+					inputType="button"
 				/>
 			</div>
 		</>

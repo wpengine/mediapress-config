@@ -1,6 +1,24 @@
 import { store } from '@wordpress/interactivity';
 
 /**
+ * Deselect current option and select new option.
+ *
+ * @param {HTMLElement} element The newly selected option.
+ */
+export function setSelectedOption(element) {
+	const optionsContainer = element.closest(
+		'.mediapress-query-filter__options'
+	);
+	const selectedElements = optionsContainer.querySelectorAll(
+		'button[aria-pressed="true"]'
+	);
+	selectedElements.forEach((selected) => {
+		selected.setAttribute('aria-pressed', false);
+	});
+	element.setAttribute('aria-pressed', true);
+}
+
+/**
  * Builds the URL parameter key for a query filter, including the queryId
  * prefix used by scoped Query Loop blocks.
  *
@@ -49,13 +67,19 @@ export function reconstructUrl(urlParam, newValues) {
  * option and individual options mutually exclusive. Returns the values that
  * should be written to the URL.
  *
- * @param {HTMLElement} blockEl    The block wrapper element.
- * @param {string}      inputParam The checkbox input name attribute (e.g. 'cat[]').
- * @param {boolean}     isAll      Whether the "all" option was the one changed.
+ * @param {HTMLElement} blockEl        The block wrapper element.
+ * @param {string}      inputParam     The checkbox input name attribute (e.g. 'cat[]').
+ * @param {boolean}     isAll          Whether the "all" option was the one changed.
+ * @param {HTMLElement} clickedElement The element that was just clicked.
  *
  * @return {string[]} The values to include in the URL — empty when "all" is selected.
  */
-export function syncMultiChoiceFilter(blockEl, inputParam, isAll) {
+export function syncMultiChoiceFilter(
+	blockEl,
+	inputParam,
+	isAll,
+	clickedElement
+) {
 	const allCheckbox = blockEl.querySelector(
 		'input[name="' + inputParam + '"][value="all"]'
 	);
@@ -72,6 +96,7 @@ export function syncMultiChoiceFilter(blockEl, inputParam, isAll) {
 			)
 			.forEach((cb) => {
 				cb.checked = false;
+				cb.setAttribute('aria-pressed', false);
 			});
 		return [];
 	}
@@ -81,13 +106,37 @@ export function syncMultiChoiceFilter(blockEl, inputParam, isAll) {
 		allCheckbox.checked = false;
 	}
 
-	// Collect checked values (excluding "all")
 	const values = [];
+
+	if (clickedElement) {
+		const clickedValue =
+			clickedElement.value || clickedElement.getAttribute('data-value');
+
+		const isChecked =
+			clickedElement.type === 'checkbox'
+				? clickedElement.checked
+				: clickedElement.getAttribute('aria-pressed') === 'true';
+
+		if (clickedValue && clickedValue !== 'all' && isChecked) {
+			values.push(clickedValue);
+		}
+	}
+
+	// Query for other already-selected elements (exclude the one just clicked to avoid duplicates)
 	blockEl
-		.querySelectorAll('input[name="' + inputParam + '"]:checked')
+		.querySelectorAll(
+			'input[name="' +
+				inputParam +
+				'"]:checked, button[data-name="' +
+				inputParam +
+				'"][aria-pressed="true"]'
+		)
 		.forEach((cb) => {
-			if (cb.value && cb.value !== 'all') {
-				values.push(cb.value);
+			if (cb !== clickedElement) {
+				const cbValue = cb?.value || cb.getAttribute('data-value');
+				if (cbValue && cbValue !== 'all') {
+					values.push(cbValue);
+				}
 			}
 		});
 

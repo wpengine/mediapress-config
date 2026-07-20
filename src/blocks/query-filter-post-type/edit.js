@@ -107,7 +107,7 @@ export default function Edit({ attributes, setAttributes }) {
 						value={optionDisplayType}
 						options={[
 							{ label: 'Multi select', value: 'checkbox' },
-							{ label: 'Single select', value: 'radio' },
+							{ label: 'Single select', value: 'button' },
 						]}
 						onChange={(val) =>
 							setAttributes({ optionDisplayType: val })

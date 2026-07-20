@@ -26,13 +26,3 @@
   font-family: var(--wp--preset--font-family--primary);
   padding: var(--wp--preset--spacing--20);
 }
-
-.wp-block-mediapress-config-query-filter-date-range button.mediapress-query-filter__option {
-  background-color: transparent;
-  border-width: 0;
-}
-
-.wp-block-mediapress-config-query-filter-date-range button.mediapress-query-filter__option[aria-pressed="true"] {
-  background-color: var(--wp--preset--color--contrast);
-  color: var(--wp--preset--color--base);
-}

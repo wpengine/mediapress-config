@@ -3,32 +3,48 @@ import {
 	buildUrlParam,
 	reconstructUrl,
 	syncMultiChoiceFilter,
+	setSelectedOption,
 } from '../../utils/query-filter.js';
 
 store('mediapress-config/query-filter-post-type', {
 	actions: {
 		/**
-		 * Filter the query by post type using the checkbox filter items.
+		 * Filter the query by post type using either single or multi-select.
 		 *
 		 * @param {Object} event The change event.
 		 */
 		*applyFilter(event) {
 			const context = getContext();
-			const inputParam = context.param + '[]';
+			const clickedElement = event.target;
+			const selectedValue =
+				clickedElement?.value ||
+				clickedElement?.getAttribute('data-value');
+
+			const blockEl =
+				clickedElement.closest(
+					'[data-wp-interactive="mediapress-config/query-filter-post-type"]'
+				) || document;
+
+			const isSingleSelect = clickedElement.tagName === 'BUTTON';
+			let values;
+
+			if (isSingleSelect) {
+				setSelectedOption(clickedElement);
+				values = selectedValue === 'all' ? [] : [selectedValue];
+			} else {
+				const inputParam = context.param + '[]';
+				values = syncMultiChoiceFilter(
+					blockEl,
+					inputParam,
+					selectedValue === 'all',
+					clickedElement
+				);
+			}
+
 			const urlParam = buildUrlParam(
 				context.param,
 				context.queryId,
 				true
-			);
-			const blockEl =
-				event.target.closest(
-					'[data-wp-interactive="mediapress-config/query-filter-post-type"]'
-				) || document;
-
-			const values = syncMultiChoiceFilter(
-				blockEl,
-				inputParam,
-				event?.target?.value === 'all'
 			);
 			const url = reconstructUrl(urlParam, values);
 

@@ -95,7 +95,7 @@ export default function Edit({ attributes, setAttributes }) {
 						value={termDisplayType}
 						options={[
 							{ label: 'Multi select', value: 'checkbox' },
-							{ label: 'Single select', value: 'radio' },
+							{ label: 'Single select', value: 'button' },
 							{ label: 'Links', value: 'link' },
 						]}
 						onChange={(val) =>
