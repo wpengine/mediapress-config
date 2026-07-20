@@ -30,7 +30,7 @@ function buildDateRangeUrl(dateFrom, dateTo, queryId) {
 	);
 }
 
-store('mediapress-config/query-filter-date-range', {
+const { actions } = store('mediapress-config/query-filter-date-range', {
 	actions: {
 		/**
 		 * Filter the query using the selected date range.
@@ -39,7 +39,6 @@ store('mediapress-config/query-filter-date-range', {
 			const context = getContext();
 			context.showCustomRange = false;
 			context.customRangeActive = false;
-
 			const { ref } = getElement();
 			const presetLabel = ref.closest('[data-preset-from]');
 			const presetFrom = presetLabel?.dataset.presetFrom || '';
@@ -47,13 +46,16 @@ store('mediapress-config/query-filter-date-range', {
 			context.triggerLabel =
 				presetLabel?.dataset.presetLabel || context.filterLabel;
 
+			actions.setSelectedOption(ref);
+
 			const url = buildDateRangeUrl(
 				presetFrom,
 				presetTo,
 				context.queryId
 			);
-			const { actions } = yield import('@wordpress/interactivity-router');
-			yield actions.navigate(url);
+			const { actions: routerActions } =
+				yield import('@wordpress/interactivity-router');
+			yield routerActions.navigate(url);
 		},
 		/**
 		 * Display the custom date range inputs.
@@ -61,6 +63,9 @@ store('mediapress-config/query-filter-date-range', {
 		showCustomRange() {
 			const context = getContext();
 			context.showCustomRange = true;
+
+			const { ref } = getElement();
+			actions.setSelectedOption(ref);
 		},
 		/**
 		 * Hide the custom date range inputs.
@@ -90,8 +95,26 @@ store('mediapress-config/query-filter-date-range', {
 				context.filterLabel;
 
 			const url = buildDateRangeUrl(dateFrom, dateTo, context.queryId);
-			const { actions } = yield import('@wordpress/interactivity-router');
-			yield actions.navigate(url);
+			const { actions: routerActions } =
+				yield import('@wordpress/interactivity-router');
+			yield routerActions.navigate(url);
+		},
+		/**
+		 * Deselect current option and select new option.
+		 *
+		 * @param {HTMLElement} element The newly selected option.
+		 */
+		setSelectedOption(element) {
+			const optionsContainer = element.closest(
+				'.mediapress-query-filter__options'
+			);
+			const selectedElements = optionsContainer.querySelectorAll(
+				'button[aria-pressed="true"]'
+			);
+			selectedElements.forEach((selected) => {
+				selected.setAttribute('aria-pressed', false);
+			});
+			element.setAttribute('aria-pressed', true);
 		},
 	},
 });

@@ -104,6 +104,7 @@ $wrapper_attributes = get_block_wrapper_attributes(
 		'data-wp-on-document--keydown' => 'mediapress-config/query-filter::actions.handleKeyDown',
 	]
 );
+
 ?>
 <div <?php echo wp_kses_data( $wrapper_attributes ); ?>>
 	<div class="mediapress-query-filter__options-outer">
@@ -125,48 +126,49 @@ $wrapper_attributes = get_block_wrapper_attributes(
 			id="<?php echo esc_attr( $block_id ); ?>-options"
 			aria-hidden="true"
 		>
-			<fieldset class="mediapress-query-filter__fieldset">
-				<label class="mediapress-query-filter__option" data-preset-from="" data-preset-to="" data-preset-label="<?php echo esc_attr( $label ); ?>">
-					<input
-						type="radio"
-						name="date_range_preset"
-						value="any"
-						<?php checked( $is_any_date ); ?>
-						data-wp-on--click="actions.applyPreset"
-					/>
+			<div class="mediapress-query-filter__fieldset">
+				<button
+					type="button"
+					class="mediapress-query-filter__option"
+					data-value="any"
+					aria-pressed="<?php echo $is_any_date ? 'true' : 'false' ; ?>"
+					data-wp-on--click="actions.applyPreset"
+					data-preset-from=""
+					data-preset-to=""
+					data-preset-label="<?php echo esc_attr( $label ); ?>"
+				>
 					<?php esc_html_e( 'Any date', 'mediapress-config' ); ?>
-				</label>
+				</button>
 				<?php foreach ( $presets as $key => $preset ) : ?>
-					<label
+					<button
+						type="button"
 						class="mediapress-query-filter__option"
+						aria-pressed="<?php echo $active_preset === $key ? 'true' : 'false' ; ?>"
+						data-wp-on--click="actions.applyPreset"
 						data-preset-from="<?php echo esc_attr( $preset['from'] ); ?>"
 						data-preset-to="<?php echo esc_attr( $preset['to'] ); ?>"
 						data-preset-label="<?php echo esc_attr( $preset['label'] ); ?>"
+						data-value="<?php echo esc_attr( $key ); ?>"
 					>
-						<input
-							type="radio"
-							name="date_range_preset"
-							value="<?php echo esc_attr( $key ); ?>"
-							<?php checked( $active_preset, $key ); ?>
-							data-wp-on--click="actions.applyPreset"
-						/>
 						<?php echo esc_html( $preset['label'] ); ?>
-					</label>
+					</button>
 				<?php endforeach; ?>
-				<label class="mediapress-query-filter__option">
-					<input
-						type="radio"
-						name="date_range_preset"
-						value="custom"
-						<?php checked( $has_custom_dates ); ?>
-						data-wp-on--click="actions.showCustomRange"
-					/>
+				<button
+					type="button"
+					class="mediapress-query-filter__option"
+					data-value="custom"
+					aria-pressed="<?php echo $has_custom_dates ? 'true' : 'false' ; ?>"
+					data-wp-on--click="actions.showCustomRange"
+					aria-controls="mediapress-query-filter__custom-range"
+				>
 					<?php esc_html_e( 'Custom range', 'mediapress-config' ); ?>
-				</label>
-			</fieldset>
+				</button>
+			</div>
 			<div
 				class="mediapress-query-filter__custom-range"
+				id="mediapress-query-filter__custom-range"
 				data-wp-bind--hidden="!context.showCustomRange"
+				data-wp-bind--aria-hidden="context.showCustomRange"
 			>
 				<button class="mediapress-query-filter__custom-range-close" data-wp-on--click="actions.hideCustomRange"><?php esc_html_e( 'Back', 'mediapress-config' ); ?></button>
 				<div class="mediapress-query-filter__custom-range-labels">

@@ -4,6 +4,8 @@ import { __ } from '@wordpress/i18n';
 
 import FilterOptions from '../../components/FilterOptions';
 
+import './editor.scss';
+
 const dateOptions = [
 	{ id: 'today', name: __('Today', 'mediapress-config') },
 	{ id: 'yesterday', name: __('Yesterday', 'mediapress-config') },
