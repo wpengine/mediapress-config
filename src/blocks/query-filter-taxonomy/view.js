@@ -4,6 +4,7 @@ import {
 	reconstructUrl,
 	syncMultiChoiceFilter,
 	setSelectedOption,
+	stripPaginationParams,
 } from '../../utils/query-filter.js';
 
 store('mediapress-config/query-filter-taxonomy', {
@@ -44,7 +45,10 @@ store('mediapress-config/query-filter-taxonomy', {
 					clickedElement
 				);
 			}
-			const url = reconstructUrl(urlParam, values);
+			const url = stripPaginationParams(
+				reconstructUrl(urlParam, values),
+				context.queryId
+			);
 
 			const { actions } = yield import('@wordpress/interactivity-router');
 			yield actions.navigate(url);
@@ -67,7 +71,10 @@ store('mediapress-config/query-filter-taxonomy', {
 
 			const values =
 				targetElementValue === 'all' ? [] : [targetElementValue];
-			const url = reconstructUrl(urlParam, values);
+			const url = stripPaginationParams(
+				reconstructUrl(urlParam, values),
+				context.queryId
+			);
 
 			const blockEl =
 				targetElement.closest(

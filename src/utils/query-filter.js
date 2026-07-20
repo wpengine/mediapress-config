@@ -34,6 +34,35 @@ export function buildUrlParam(param, queryId, multi = false) {
 }
 
 /**
+ * Strips pagination from a URL to prevent 404s when filters reduce the result set.
+ * Handles both path-based pagination (/page/2/) and query parameters.
+ *
+ * @param {string}  url     The URL to strip pagination from.
+ * @param {?number} queryId The Query Loop block's queryId, or null for global queries.
+ *
+ * @return {string} The URL without pagination.
+ */
+export function stripPaginationParams(url, queryId = null) {
+	const urlObj = new URL(url);
+
+	// Strip path-based pagination (/page/2/)
+	urlObj.pathname = urlObj.pathname.replace(/\/page\/\d+\/?/, '/');
+
+	// Strip query parameter pagination
+	const paginationParams = [
+		'paged',
+		'page',
+		queryId ? `query-${queryId}-page` : null,
+	].filter(Boolean);
+
+	paginationParams.forEach((param) => {
+		urlObj.searchParams.delete(param);
+	});
+
+	return urlObj.toString();
+}
+
+/**
  * Strips all occurrences of a URL parameter then appends new values, returning
  * the reconstructed full URL.
  *

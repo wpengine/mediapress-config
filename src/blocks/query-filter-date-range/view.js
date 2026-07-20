@@ -1,5 +1,9 @@
 import { store, getContext, getElement } from '@wordpress/interactivity';
-import { buildUrlParam, setSelectedOption } from '../../utils/query-filter.js';
+import {
+	buildUrlParam,
+	setSelectedOption,
+	stripPaginationParams,
+} from '../../utils/query-filter.js';
 
 function buildDateRangeUrl(dateFrom, dateTo, queryId) {
 	const fromParam = buildUrlParam('date_from', queryId);
@@ -48,9 +52,8 @@ store('mediapress-config/query-filter-date-range', {
 
 			setSelectedOption(ref);
 
-			const url = buildDateRangeUrl(
-				presetFrom,
-				presetTo,
+			const url = stripPaginationParams(
+				buildDateRangeUrl(presetFrom, presetTo, context.queryId),
 				context.queryId
 			);
 			const { actions: routerActions } =
@@ -94,7 +97,10 @@ store('mediapress-config/query-filter-date-range', {
 				[dateFrom, dateTo].filter(Boolean).join(' – ') ||
 				context.filterLabel;
 
-			const url = buildDateRangeUrl(dateFrom, dateTo, context.queryId);
+			const url = stripPaginationParams(
+				buildDateRangeUrl(dateFrom, dateTo, context.queryId),
+				context.queryId
+			);
 			const { actions: routerActions } =
 				yield import('@wordpress/interactivity-router');
 			yield routerActions.navigate(url);
