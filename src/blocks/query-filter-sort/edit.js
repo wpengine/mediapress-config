@@ -16,6 +16,8 @@ export default function Edit({ attributes, setAttributes }) {
 		className: 'mediapress-query-filter',
 	});
 
+	const displayLabel = label || __('Sort by', 'mediapress-config');
+
 	return (
 		<>
 			<InspectorControls>
@@ -25,12 +27,13 @@ export default function Edit({ attributes, setAttributes }) {
 					<TextControl
 						label={__('Label', 'mediapress-config')}
 						value={label}
+						placeholder={__('Sort by', 'mediapress-config')}
 						onChange={(val) => setAttributes({ label: val })}
 					/>
 				</PanelBody>
 			</InspectorControls>
 			<div {...blockProps}>
-				<p className="mediapress-query-filter__label">{label}</p>
+				<p className="mediapress-query-filter__label">{displayLabel}</p>
 				<FilterOptions
 					options={sortOptions}
 					includeAll={false}
