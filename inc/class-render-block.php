@@ -14,6 +14,7 @@ class Render_Block {
 	 */
 	public function __construct() {
 		add_filter( 'render_block_core/post-featured-image', [ $this, 'render_featured_image_caption' ], 11, 2 );
+		add_filter( 'render_block_data', [ $this, 'render_post_type_sidebar_template_part' ] );
 	}
 
 	/**
@@ -103,5 +104,42 @@ class Render_Block {
 		$thumbnail_id = get_post_thumbnail_id( $post_id );
 
 		return $thumbnail_id ? $thumbnail_id : null;
+	}
+
+	/**
+	 * Determine the sidebar template part to display based on Post Type.
+	 *
+	 * @param array<mixed> $block The full block, including name and attributes.
+	 *
+	 * @return array Modified sidebar template part.
+	 */
+	public function render_post_type_sidebar_template_part( array $block ): array {
+		if (
+			( $block['blockName'] ?? '' ) !== 'core/template-part'
+			|| ( $block['attrs']['slug'] ?? '' ) !== 'sidebar'
+			|| ! is_singular()
+		) {
+			return $block;
+		}
+
+		$post = get_queried_object();
+		if ( ! $post instanceof \WP_Post ) {
+			return $block;
+		}
+
+		// Get the directory where template parts live.
+		$parts_dir = get_block_theme_folders()['wp_template_part'];
+
+		// Determine the template part to query exists.
+		$post_type = get_post_type( $post->ID );
+		$slug      = "sidebar-post-{$post_type}";
+
+		if ( locate_template( "{$parts_dir}/{$slug}.html" ) ) {
+			$block['attrs']['slug'] = $slug;
+			return $block;
+		}
+
+		// Fallback to standard sidebar template part.
+		return $block;
 	}
 }
