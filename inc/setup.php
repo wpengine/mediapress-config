@@ -15,6 +15,7 @@ function setup(): void {
 	new Render_Block();
 	new Register_Meta();
 	new MediaPress();
+	new Mediapress_Authors();
 	new Settings();
 	new Utils();
 	new Recipes();
