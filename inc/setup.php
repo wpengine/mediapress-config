@@ -26,4 +26,5 @@ function setup(): void {
 	new Monetization();
 	new Query_Loop_Filters();
 	new Post_Terms();
+	new Smart_Search();
 }

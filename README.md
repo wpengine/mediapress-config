@@ -58,18 +58,19 @@ config/
 
 Custom hooks this plugin exposes for the theme, other plugins, or custom code.
 
-| Filter                                                | Description                                              |
-| ----------------------------------------------------- | -------------------------------------------------------- |
-| `mediapress_config_allow_preload_featured_image`      | Disable featured image preload for a specific post.      |
-| `mediapress_config_preload_on_archive`                | Disable featured image preload on archive pages.         |
-| `mediapress_config_preload_archive_image_sizes`       | Override the `sizes` attribute for archive preload tags. |
-| `mediapress_config_preload_featured_image_size`       | Override the image size used for the preload tag.        |
-| `mediapress_config_featured_image_lazy_offset`        | Override the featured image lazy loading offset.         |
-| `mediapress_config_enable_recipes_features`           | Disable features relating to the Recipes post type.      |
-| `mediapress_config_enable_reviews_features`           | Disable features relating to the Reviews post type.      |
-| `mediapress_config_reviews_max_default_binding_value` | Set the maximum Reviews value. Default of 5.             |
-| `mediapress_config_content_only_user_roles`           | Define the user roles for which contentOnly is disabled. |
-| `mediapress_config_disable_content_only_mode`         | Adjust the parameters in which contentOnly is disabled.  |
+| Filter                                                | Description                                                                        |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `mediapress_config_allow_preload_featured_image`      | Disable featured image preload for a specific post.                                |
+| `mediapress_config_preload_on_archive`                | Disable featured image preload on archive pages.                                   |
+| `mediapress_config_preload_archive_image_sizes`       | Override the `sizes` attribute for archive preload tags.                           |
+| `mediapress_config_preload_featured_image_size`       | Override the image size used for the preload tag.                                  |
+| `mediapress_config_featured_image_lazy_offset`        | Override the featured image lazy loading offset.                                   |
+| `mediapress_config_enable_recipes_features`           | Disable features relating to the Recipes post type.                                |
+| `mediapress_config_enable_reviews_features`           | Disable features relating to the Reviews post type.                                |
+| `mediapress_config_reviews_max_default_binding_value` | Set the maximum Reviews value. Default of 5.                                       |
+| `mediapress_config_content_only_user_roles`           | Define the user roles for which contentOnly is disabled.                           |
+| `mediapress_config_disable_content_only_mode`         | Adjust the parameters in which contentOnly is disabled.                            |
+| `mediapress_config_smart_search_meta_field_config`    | Extend the available indexable and / or configurable meta fields for Smart Search. |
 
 ### PHP
 
@@ -274,4 +275,31 @@ Filter if contentOnly mode is disabled for all users. The default value is deter
 ```php
 // Enable contentOnly for all users.
 add_filter( 'mediapress_config_disable_content_only_mode', '__return_false' );
+```
+
+---
+
+##### `mediapress_config_smart_search_meta_field_config`
+
+Filter the available Smart Search meta fields to be indexed and / or available in the configuration UI.
+
+**Parameters**
+
+| Name                     | Type    | Description                                                          |
+| ------------------------ | ------- | -------------------------------------------------------------------- |
+| meta_field_configuration | `array` | Overwrites if contentOnly mode is enabled of disabled for all users. |
+
+**Usage**
+
+```php
+// Enable `my_custom_field` in both the Smart Search index and config UI.
+add_filter( 'mediapress_config_smart_search_meta_field_config', function( $meta_field_configuration ): array {
+  $meta_field_configuration['my_custom_field'] = [
+    'is_indexed'         => true,
+    'is_configurable'    => true,
+    'enabled_post_types' => [ 'page', 'post' ],
+  ];
+
+  return $meta_field_configuration;
+} );
 ```
