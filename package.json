@@ -1,39 +1,40 @@
 {
-  "name": "@wpengine/mediapress-config",
-  "description": "Configuration plugin for MediaPress",
-  "version": "1.0.0",
-  "author": "WP Engine",
-  "homepage": "https://wpengine.com",
-  "keywords": [
-    "wordpress",
-    "plugin",
-    "media",
-    "publishing",
-    "enterprise"
-  ],
-  "private": true,
-  "prettier": "@wordpress/prettier-config",
-  "eslintConfig": {
-    "extends": "plugin:@wordpress/eslint-plugin/recommended"
-  },
-  "scripts": {
-    "lint:js": "wp-scripts lint-js src",
-    "watch:dev": "wp-scripts start",
-    "build:prod": "wp-scripts build"
-  },
-  "devDependencies": {
-    "@wordpress/block-editor": "wp-6.8",
-    "@wordpress/blocks": "wp-6.8",
-    "@wordpress/components": "wp-6.8",
-    "@wordpress/core-data": "wp-6.8",
-    "@wordpress/data": "wp-6.8",
-    "@wordpress/dom-ready": "wp-6.8",
-    "@wordpress/editor": "wp-6.8",
-    "@wordpress/element": "wp-6.8",
-    "@wordpress/hooks": "wp-6.8",
-    "@wordpress/i18n": "wp-6.8",
-    "@wordpress/plugins": "wp-6.8",
-    "@wordpress/prettier-config": "^4.0.0",
-    "@wordpress/scripts": "^30.0.0"
-  }
+	"name": "@wpengine/mediapress-config",
+	"description": "Configuration plugin for MediaPress",
+	"version": "1.0.0",
+	"author": "WP Engine",
+	"homepage": "https://wpengine.com",
+	"keywords": [
+		"wordpress",
+		"plugin",
+		"media",
+		"publishing",
+		"enterprise"
+	],
+	"private": true,
+	"prettier": "@wordpress/prettier-config",
+	"eslintConfig": {
+		"extends": "plugin:@wordpress/eslint-plugin/recommended"
+	},
+	"scripts": {
+		"lint:js": "wp-scripts lint-js src",
+		"watch:dev": "WP_EXPERIMENTAL_MODULES=true wp-scripts start",
+		"build:prod": "WP_EXPERIMENTAL_MODULES=true wp-scripts build"
+	},
+	"devDependencies": {
+		"@wordpress/block-editor": "wp-6.8",
+		"@wordpress/blocks": "wp-6.8",
+		"@wordpress/components": "wp-6.8",
+		"@wordpress/core-data": "wp-6.8",
+		"@wordpress/data": "wp-6.8",
+		"@wordpress/dom-ready": "wp-6.8",
+		"@wordpress/editor": "wp-6.8",
+		"@wordpress/element": "wp-6.8",
+		"@wordpress/hooks": "wp-6.8",
+		"@wordpress/i18n": "wp-6.8",
+		"@wordpress/interactivity": "wp-6.9",
+		"@wordpress/plugins": "wp-6.8",
+		"@wordpress/prettier-config": "^4.0.0",
+		"@wordpress/scripts": "^30.0.0"
+	}
 }

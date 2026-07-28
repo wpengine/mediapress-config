@@ -15,6 +15,33 @@ class Render_Block {
 	public function __construct() {
 		add_filter( 'render_block_core/post-featured-image', [ $this, 'render_featured_image_caption' ], 11, 2 );
 		add_filter( 'render_block_data', [ $this, 'render_post_type_sidebar_template_part' ] );
+		add_filter( 'render_block_core/query', [ $this, 'add_router_region' ], 10, 2 );
+	}
+
+	/**
+	 * Injects data-wp-router-region onto non-inherit Query Loop blocks so the
+	 * Interactivity API router knows which DOM region to swap on soft navigation.
+	 *
+	 * @param string       $block_content The block content.
+	 * @param array<mixed> $block         The full block, including name and attributes.
+	 *
+	 * @return string Modified block content.
+	 */
+	public function add_router_region( string $block_content, array $block ): string {
+		$query_id = $block['attrs']['queryId'] ?? null;
+		$inherit  = $block['attrs']['query']['inherit'] ?? false;
+
+		if ( null === $query_id || $inherit ) {
+			return $block_content;
+		}
+
+		$processor = new \WP_HTML_Tag_Processor( $block_content );
+		if ( $processor->next_tag() ) {
+			$processor->set_attribute( 'data-wp-interactive', 'core/query' );
+			$processor->set_attribute( 'data-wp-context', wp_json_encode( [ 'queryId' => $query_id ] ) );
+			$processor->set_attribute( 'data-wp-router-region', 'query-' . $query_id );
+		}
+		return $processor->get_updated_html();
 	}
 
 	/**

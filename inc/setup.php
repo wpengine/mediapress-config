@@ -24,4 +24,5 @@ function setup(): void {
 	new Image_Lazy_Load();
 	new Featured_Image_Preload();
 	new Monetization();
+	new Query_Loop_Filters();
 }

@@ -1,0 +1,31 @@
+{
+	"apiVersion": 3,
+	"name": "mediapress-config/query-filter-date-range",
+	"title": "Query Filter: Date Range",
+	"category": "widgets",
+	"description": "Date range picker for filtering query results by publication date. Provides preset ranges and a custom date picker. Coordinates with sibling query filter blocks via the URL.",
+	"keywords": ["filter", "query", "date", "range", "search", "picker"],
+	"attributes": {
+		"label": {
+			"type": "string",
+			"default": "Date range"
+		}
+	},
+	"supports": {
+		"html": false,
+		"interactivity": {
+			"interactive": true,
+			"clientNavigation": true
+		},
+		"spacing": {
+			"margin": true,
+			"padding": true
+		}
+	},
+	"usesContext": ["queryId", "query"],
+	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
+	"style": "file:./style-index.css",
+	"viewScriptModule": "file:./view.js",
+	"render": "file:./render.php"
+}

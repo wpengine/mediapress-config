@@ -1,0 +1,76 @@
+.mediapress-query-filter {
+  --mediapress-query-filter-label-weight: 400;
+  --mediapress-query-filter-option-min-size: 13rem;
+}
+
+.mediapress-query-filter .mediapress-query-filter__links {
+  --mediapress-query-filter-links-gap: var(--wp--preset--spacing--regular);
+  --mediapress-query-filter-button-bg-color: inherit;
+  --mediapress-query-filter-button-text-color: inherit;
+  --mediapress-query-filter-button-font-family: inherit;
+  --mediapress-query-filter-button-font-size: var(--wp--preset--font-size--normal);
+  --mediapress-query-filter-button-font-weight: 400;
+  --mediapress-query-filter-button-line-height: 1.2;
+  --mediapress-query-filter-button-border-color: transparent;
+  --mediapress-query-filter-button-border-style: solid;
+  --mediapress-query-filter-button-border-width: 1px;
+  --mediapress-query-filter-button-padding: 0;
+}
+
+.mediapress-query-filter .mediapress-query-filter__options-outer {
+  display: block;
+  position: relative;
+}
+
+.mediapress-query-filter .mediapress-query-filter__options {
+  background-color: var(--wp--preset--color--base);
+  display: flex;
+  flex-direction: column;
+  z-index: 10;
+}
+
+.mediapress-query-filter .mediapress-query-filter__option {
+  display: block;
+  min-inline-size: var(--mediapress-query-filter-option-min-size);
+}
+
+.mediapress-query-filter .mediapress-query-filter__options[aria-hidden="true"] {
+  display: none;
+}
+
+.mediapress-query-filter .mediapress-query-filter__options[aria-hidden="false"] {
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  position: absolute;
+}
+
+.mediapress-query-filter button.mediapress-query-filter__option {
+  background-color: transparent;
+  border-width: 0;
+}
+
+.mediapress-query-filter .mediapress-query-filter__option:has(:checked),
+.mediapress-query-filter button.mediapress-query-filter__option[aria-pressed="true"] {
+  font-weight: bold;
+}
+
+.mediapress-query-filter .mediapress-query-filter__links {
+  align-items: center;
+  display: flex;
+  justify-content: flex-start;
+  gap: var(--mediapress-query-filter-links-gap);
+}
+
+.mediapress-query-filter .mediapress-query-filter__links .mediapress-query-filter__link {
+  background-color: var(--mediapress-query-filter-button-bg-color);
+  border-color: var(--mediapress-query-filter-button-border-color);
+  border-style: var(--mediapress-query-filter-button-border-style);
+  border-width: var(--mediapress-query-filter-button-border-width);
+  color: var(--mediapress-query-filter-button-text-color);
+  cursor: pointer;
+  font-family: var(--mediapress-query-filter-button-font-family);
+  font-size: var(--mediapress-query-filter-button-font-size);
+  font-weight: var(--mediapress-query-filter-button-font-weight);
+  line-height: var(--mediapress-query-filter-button-line-height);
+  padding: var(--mediapress-query-filter-button-padding);
+}
