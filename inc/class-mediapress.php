@@ -14,6 +14,9 @@ class MediaPress {
 	 */
 	public function __construct() {
 		add_filter( 'mediapress_fields_config', [ $this, 'register_mediapress_fields' ] );
+		add_filter( 'mediapress_media_featured_image_variations_config', [ $this, 'featured_image_variations' ] );
+		add_filter( 'mediapress_media_featured_image_variations_flag', '__return_true' );
+		add_filter( 'mediapress_media_featured_image_variations_cloudflare_domain', [ $this, 'set_image_variations_cloudflare_domain' ] );
 	}
 
 	/**
@@ -71,5 +74,59 @@ class MediaPress {
 		];
 
 		return $config;
+	}
+
+	/**
+	 * Filters the featured image variations config.
+	 *
+	 * Requires MediaPress.
+	 *
+	 * @param array $config The featured image variations config.
+	 *
+	 * @return array
+	 */
+	public function featured_image_variations( array $config ): array {
+		// Clear the default config.
+		$config = [];
+
+		// Set up featured image variations.
+		$config['post'] = [
+			'label'            => __( 'Post', 'mediapress-config' ),
+			'aspectRatio'      => 16 / 9,
+			'aspectRatioLabel' => '16:9',
+		];
+
+		$config['post-featured-standard'] = [
+			'label'            => __( 'Featured Standard', 'mediapress-config' ),
+			'aspectRatio'      => 16 / 9,
+			'aspectRatioLabel' => '16:9',
+		];
+
+		$config['post-featured-square'] = [
+			'label'            => __( 'Featured Square', 'mediapress-config' ),
+			'aspectRatio'      => 1 / 1,
+			'aspectRatioLabel' => '1:1',
+		];
+
+		$config['post-featured-tall'] = [
+			'label'            => __( 'Featured Tall', 'mediapress-config' ),
+			'aspectRatio'      => 4 / 5,
+			'aspectRatioLabel' => '4:5',
+		];
+
+		return $config;
+	}
+
+	/**
+	 * Sets the Cloudflare domain for image variations.
+	 *
+	 * @return string
+	 */
+	public function set_image_variations_cloudflare_domain(): string {
+		if ( defined( 'CLOUDFLARE_IMG_DOMAIN' ) && CLOUDFLARE_IMG_DOMAIN ) {
+			return CLOUDFLARE_IMG_DOMAIN;
+		}
+
+		return 'demo.img.dev.local';
 	}
 }
