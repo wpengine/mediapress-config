@@ -58,13 +58,18 @@ config/
 
 Custom hooks this plugin exposes for the theme, other plugins, or custom code.
 
-| Filter                                           | Description                                              |
-| ------------------------------------------------ | -------------------------------------------------------- |
-| `mediapress_config_allow_preload_featured_image` | Disable featured image preload for a specific post.      |
-| `mediapress_config_preload_on_archive`           | Disable featured image preload on archive pages.         |
-| `mediapress_config_preload_archive_image_sizes`  | Override the `sizes` attribute for archive preload tags. |
-| `mediapress_config_preload_featured_image_size`  | Override the image size used for the preload tag.        |
-| `mediapress_config_featured_image_lazy_offset`   | Override the featured image lazy loading offset.         |
+| Filter                                                | Description                                              |
+| ----------------------------------------------------- | -------------------------------------------------------- |
+| `mediapress_config_allow_preload_featured_image`      | Disable featured image preload for a specific post.      |
+| `mediapress_config_preload_on_archive`                | Disable featured image preload on archive pages.         |
+| `mediapress_config_preload_archive_image_sizes`       | Override the `sizes` attribute for archive preload tags. |
+| `mediapress_config_preload_featured_image_size`       | Override the image size used for the preload tag.        |
+| `mediapress_config_featured_image_lazy_offset`        | Override the featured image lazy loading offset.         |
+| `mediapress_config_enable_recipes_features`           | Disable features relating to the Recipes post type.      |
+| `mediapress_config_enable_reviews_features`           | Disable features relating to the Reviews post type.      |
+| `mediapress_config_reviews_max_default_binding_value` | Set the maximum Reviews value. Default of 5.             |
+| `mediapress_config_content_only_user_roles`           | Define the user roles for which contentOnly is disabled. |
+| `mediapress_config_disable_content_only_mode`         | Adjust the parameters in which contentOnly is disabled.  |
 
 ### PHP
 
@@ -170,4 +175,103 @@ add_filter( 'mediapress_config_featured_image_lazy_offset', 'my_plugin_featured_
 function my_plugin_featured_image_lazy_offset( int $lazy_load_offset ): int {
   return 10;
 }
+```
+
+##### `mediapress_config_enable_recipes_features`
+
+Filter to enable or disable the Recipes post type and all associated features. When disabled, the `recipes` post type, meta fields, diet taxonomy, and block pattern categories will not be registered.
+
+**Parameters**
+
+| Name           | Type   | Description                                         |
+| -------------- | ------ | --------------------------------------------------- |
+| enable_recipes | `bool` | Whether to enable Recipes features. Default `true`. |
+
+**Usage**
+
+```php
+// Disable the Recipes post type and features
+add_filter( 'mediapress_config_enable_recipes_features', '__return_false' );
+```
+
+---
+
+##### `mediapress_config_enable_reviews_features`
+
+Filter to enable or disable the Reviews post type and all associated features. When disabled, the `reviews` post type, meta fields, block bindings, and structured data output will not be registered.
+
+**Parameters**
+
+| Name           | Type   | Description                                         |
+| -------------- | ------ | --------------------------------------------------- |
+| enable_reviews | `bool` | Whether to enable Reviews features. Default `true`. |
+
+**Usage**
+
+```php
+// Disable the Reviews post type and features
+add_filter( 'mediapress_config_enable_reviews_features', '__return_false' );
+```
+
+---
+
+##### `mediapress_config_reviews_max_default_binding_value`
+
+Filter the maximum star rating value used in the Review Stars block bindings. This value is also passed as `bestRating` in the structured data output.
+
+**Parameters**
+
+| Name             | Type  | Description                                      |
+| ---------------- | ----- | ------------------------------------------------ |
+| max_review_value | `int` | The maximum value for review stars. Default `5`. |
+
+**Usage**
+
+```php
+// Change the maximum star rating to 10
+add_filter( 'mediapress_config_reviews_max_default_binding_value', function(): int {
+  return 10;
+} );
+```
+
+---
+
+##### `mediapress_config_content_only_user_roles`
+
+Filter the included user roles to disable contentOnly editing mode. If an empty array is returned, contentOnly is enabled for everyone.
+
+**Parameters**
+
+| Name  | Type    | Description                                                             |
+| ----- | ------- | ----------------------------------------------------------------------- |
+| roles | `array` | The user roles to disable contentOnly for. Default `['administrator']`. |
+
+**Usage**
+
+```php
+// Define additional roles in which to disable contentOnly mode.
+add_filter( 'mediapress_config_content_only_user_roles', function( $roles ): array {
+  $roles[] = 'editor';
+
+  return $roles;
+} );
+```
+
+---
+
+##### `mediapress_config_disable_content_only_mode`
+
+Filter if contentOnly mode is disabled for all users. The default value is determined by the value of `mediapress_config_content_only_user_roles`. This filter overwrites that value.
+
+**Parameters**
+
+| Name     | Type   | Description                                                          |
+| -------- | ------ | -------------------------------------------------------------------- |
+| disabled | `bool` | Overwrites if contentOnly mode is enabled of disabled for all users. |
+
+**Usage**
+
+```php
+// Enable contentOnly for all users.
+add_filter( 'mediapress_config_disable_content_only_mode', '__return_false' );
 ```
