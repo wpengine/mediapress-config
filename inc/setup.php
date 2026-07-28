@@ -25,4 +25,5 @@ function setup(): void {
 	new Featured_Image_Preload();
 	new Monetization();
 	new Query_Loop_Filters();
+	new Post_Terms();
 }
