@@ -8,6 +8,14 @@ const sortOptions = [
 	{ id: 'relevance', name: __('Relevance', 'mediapress-config') },
 	{ id: 'newest', name: __('Newest first', 'mediapress-config') },
 	{ id: 'oldest', name: __('Oldest first', 'mediapress-config') },
+	{
+		id: 'alphabetical_asc',
+		name: __('A-Z', 'mediapress-config'),
+	},
+	{
+		id: 'alphabetical_desc',
+		name: __('Z-A', 'mediapress-config'),
+	},
 ];
 
 export default function Edit({ attributes, setAttributes }) {

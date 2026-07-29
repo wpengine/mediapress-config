@@ -21,7 +21,10 @@ class Query_Loop_Filters {
 	 */
 	public function __construct() {
 		add_filter( 'query_loop_block_query_vars', [ $this, 'apply_filter_params' ], 10, 2 );
-		add_action( 'pre_get_posts', [ $this, 'apply_inherit_date_filter' ] );
+		add_action( 'pre_get_posts', [ $this, 'apply_inherit_filters' ] );
+
+		// Hook into WP Engine Smart Search for alphabetical title sorting.
+		add_filter( 'wpe_smartsearch/get_order_by', [ $this, 'smart_search_title_sorting' ], 20 );
 	}
 
 	/**
@@ -42,7 +45,9 @@ class Query_Loop_Filters {
 		}
 
 		if ( $inherit ) {
-			return $this->apply_date_filter( $query, '' );
+			$query = $this->apply_sort_filter( $query, '' );
+			$query = $this->apply_date_filter( $query, '' );
+			return $query;
 		}
 
 		$prefix = 'query-' . $query_id . '-';
@@ -137,12 +142,33 @@ class Query_Loop_Filters {
 			: '';
 		// phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-		if ( 'newest' === $sort ) {
-			$query['orderby'] = 'date';
-			$query['order']   = 'DESC';
-		} elseif ( 'oldest' === $sort ) {
-			$query['orderby'] = 'date';
-			$query['order']   = 'ASC';
+		switch ( $sort ) {
+			case 'newest':
+				$query['orderby'] = 'date';
+				$query['order']   = 'DESC';
+				break;
+
+			case 'oldest':
+				$query['orderby'] = 'date';
+				$query['order']   = 'ASC';
+				break;
+
+			case 'alphabetical_asc':
+				$query['orderby'] = 'title';
+				$query['order']   = 'ASC';
+				break;
+
+			case 'alphabetical_desc':
+				$query['orderby'] = 'title';
+				$query['order']   = 'DESC';
+				break;
+
+			case 'relevance':
+				// For search queries, use relevance scoring.
+				if ( ! empty( $query['s'] ) ) {
+					$query['orderby'] = 'relevance';
+				}
+				break;
 		}
 
 		return $query;
@@ -170,15 +196,51 @@ class Query_Loop_Filters {
 	}
 
 	/**
-	 * Applies date range filter params to inherit-mode queries via pre_get_posts.
+	 * Applies sort and date filters to the main query via pre_get_posts.
+	 * Used for inherit-mode queries and global filtering.
 	 *
 	 * @param \WP_Query $query The current query object.
 	 */
-	public function apply_inherit_date_filter( \WP_Query $query ): void {
+	public function apply_inherit_filters( \WP_Query $query ): void {
 		if ( is_admin() || ! $query->is_main_query() ) {
 			return;
 		}
 
+		// Apply sort filter.
+		// phpcs:disable WordPress.Security.NonceVerification.Recommended -- Reading URL params for public query filtering, no data modification.
+		$sort = isset( $_GET['sort'] ) ? sanitize_key( $_GET['sort'] ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Recommended
+
+		switch ( $sort ) {
+			case 'newest':
+				$query->set( 'orderby', 'date' );
+				$query->set( 'order', 'DESC' );
+				break;
+
+			case 'oldest':
+				$query->set( 'orderby', 'date' );
+				$query->set( 'order', 'ASC' );
+				break;
+
+			case 'alphabetical_asc':
+				$query->set( 'orderby', 'title' );
+				$query->set( 'order', 'ASC' );
+				break;
+
+			case 'alphabetical_desc':
+				$query->set( 'orderby', 'title' );
+				$query->set( 'order', 'DESC' );
+				break;
+
+			case 'relevance':
+				// For search queries, use relevance scoring.
+				if ( ! empty( $query->get( 's' ) ) ) {
+					$query->set( 'orderby', 'relevance' );
+				}
+				break;
+		}
+
+		// Apply date filter.
 		$date_from = $this->read_date_param( 'date_from' );
 		$date_to   = $this->read_date_param( 'date_to' );
 		$clause    = $this->build_date_query_clause( $date_from, $date_to );
@@ -233,5 +295,31 @@ class Query_Loop_Filters {
 		}
 
 		return $clause;
+	}
+
+	/**
+	 * Applies alphabetical title sorting for WP Engine Smart Search.
+	 *
+	 * Smart Search requires the post_title.keyword field for proper
+	 * case-insensitive alphabetical sorting.
+	 *
+	 * @param array $order_by The Smart Search order_by configuration.
+	 *
+	 * @return array Modified order_by configuration.
+	 */
+	public function smart_search_title_sorting( array $order_by ): array {
+		global $wp_query;
+
+		if ( $wp_query->get( 'orderby' ) === 'title' ) {
+			$order = $wp_query->get( 'order' );
+			return [
+				[
+					'field'     => 'post_title.keyword',
+					'direction' => strtolower( $order ? $order : 'asc' ),
+				],
+			];
+		}
+
+		return $order_by;
 	}
 }

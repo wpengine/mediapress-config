@@ -14,9 +14,11 @@ $prefix       = $is_scoped ? 'query-' . $query_id . '-' : '';
 $current_sort = sanitize_key( isset( $_GET[ $prefix . 'sort' ] ) ? $_GET[ $prefix . 'sort' ] : 'relevance' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 
 $sort_options = [
-	'relevance' => __( 'Relevance', 'mediapress-config' ),
-	'newest'    => __( 'Newest first', 'mediapress-config' ),
-	'oldest'    => __( 'Oldest first', 'mediapress-config' ),
+	'relevance'         => __( 'Relevance', 'mediapress-config' ),
+	'newest'            => __( 'Newest first', 'mediapress-config' ),
+	'oldest'            => __( 'Oldest first', 'mediapress-config' ),
+	'alphabetical_asc'  => __( 'A-Z', 'mediapress-config' ),
+	'alphabetical_desc' => __( 'Z-A', 'mediapress-config' ),
 ];
 
 if ( ! array_key_exists( $current_sort, $sort_options ) ) {
