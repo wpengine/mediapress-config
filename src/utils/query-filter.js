@@ -210,7 +210,7 @@ const { actions } = store('mediapress-config/query-filter', {
 		handleKeyDown(event) {
 			if (event.key === 'Escape') {
 				const filterOptions = document.querySelectorAll(
-					'.mediapress-query-filter__options-outer:has(button[aria-expanded="true"]'
+					'.mediapress-query-filter__options-outer:has(button[aria-expanded="true"])'
 				);
 				if (filterOptions.length > 0) {
 					filterOptions.forEach((container) => {
@@ -226,7 +226,7 @@ const { actions } = store('mediapress-config/query-filter', {
 		 */
 		clickOutsideTrigger(event) {
 			const filterOptions = document.querySelectorAll(
-				'.mediapress-query-filter__options-outer:has(button[aria-expanded="true"]'
+				'.mediapress-query-filter__options-outer:has(button[aria-expanded="true"])'
 			);
 			if (filterOptions.length > 0) {
 				filterOptions.forEach((container) => {
