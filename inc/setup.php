@@ -18,6 +18,7 @@ function setup(): void {
 	new Mediapress_Authors();
 	new Settings();
 	new Utils();
+	new Post_Terms();
 	new Recipes();
 	new Reviews();
 	new Register_Block_Binding_Source();
