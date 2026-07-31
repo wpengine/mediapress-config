@@ -1,0 +1,28 @@
+@use '../../../styles/query-filters.scss';
+
+.wp-block-mediapress-config-query-filter-date-range .mediapress-query-filter__options:not(:has(.mediapress-query-filter__custom-range[hidden])) .mediapress-query-filter__fieldset {
+  display: none;
+}
+
+.mediapress-query-filter__options .mediapress-query-filter__custom-range:not([hidden]) {
+  align-items: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wp--preset--spacing--40);
+  justify-content: flex-start;
+  min-inline-size: var(--mediapress-query-filter-option-min-size);
+  padding: 1rem;
+}
+
+.mediapress-query-filter__options .mediapress-query-filter__custom-range-labels,
+.mediapress-query-filter__options .mediapress-query-filter__custom-range-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wp--preset--spacing--20);
+  inline-size: 100%;
+}
+
+.mediapress-query-filter__options .mediapress-query-filter__custom-range-label input {
+  font-family: var(--wp--preset--font-family--primary);
+  padding: var(--wp--preset--spacing--20);
+}
