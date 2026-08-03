@@ -17,6 +17,7 @@ class MediaPress {
 		add_filter( 'mediapress_media_featured_image_variations_config', [ $this, 'featured_image_variations' ] );
 		add_filter( 'mediapress_media_featured_image_variations_flag', '__return_true' );
 		add_filter( 'mediapress_media_featured_image_variations_cloudflare_domain', [ $this, 'set_image_variations_cloudflare_domain' ] );
+		add_filter( 'mediapress_ads_config_path', [ $this, 'ads_config_path' ] );
 	}
 
 	/**
@@ -115,6 +116,17 @@ class MediaPress {
 		];
 
 		return $config;
+	}
+
+	/**
+	 * Filters the path to the ads config.
+	 *
+	 * @param string $path The default ads config path.
+	 *
+	 * @return string
+	 */
+	public function ads_config_path( string $path ): string {
+		return __DIR__ . '/../config/ads.json';
 	}
 
 	/**
