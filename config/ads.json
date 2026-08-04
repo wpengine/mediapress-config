@@ -70,6 +70,27 @@
           ]
         }
       ]
+    },
+    "interstitial": {
+      "sizes": [
+        {
+          "viewport": [0, 0],
+          "sizes": [[300, 250]]
+        },
+        {
+          "viewport": [768, 0],
+          "sizes": [
+            [640, 480],
+            [300, 250]
+          ]
+        }
+      ]
+    },
+    "sticky_footer": {
+      "sizes": [[300, 250]]
+    },
+    "spark": {
+      "sizes": [[300, 250]]
     }
   }
 }
