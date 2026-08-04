@@ -121,11 +121,9 @@ class MediaPress {
 	/**
 	 * Filters the path to the ads config.
 	 *
-	 * @param string $path The default ads config path.
-	 *
 	 * @return string
 	 */
-	public function ads_config_path( string $path ): string {
+	public function ads_config_path(): string {
 		return __DIR__ . '/../config/ads.json';
 	}
 
