@@ -26,4 +26,5 @@ function setup(): void {
 	new Featured_Image_Preload();
 	new Query_Loop_Filters();
 	new Monetization();
+	new Smart_Search();
 }
