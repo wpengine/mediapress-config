@@ -1,0 +1,96 @@
+{
+  "$schema": "../../mediapress-core/pro/ads/config-schema.json",
+  "slots": {
+    "article_banner": {
+      "sizes": [
+        {
+          "viewport": [0, 0],
+          "sizes": [
+            [320, 100],
+            [320, 50]
+          ]
+        },
+        {
+          "viewport": [0, 400],
+          "sizes": [
+            [320, 100],
+            [320, 50],
+            [300, 250]
+          ]
+        },
+        {
+          "viewport": [768, 0],
+          "sizes": [[728, 90]]
+        },
+        {
+          "viewport": [768, 300],
+          "sizes": [
+            [728, 250],
+            [728, 90]
+          ]
+        }
+      ]
+    },
+    "article_mpu": {
+      "sizes": [[300, 250]]
+    },
+    "article_largeMpu": {
+      "sizes": [[300, 600]]
+    },
+    "article_skyscraper": {
+      "sizes": [[160, 600]]
+    },
+    "article_inread": {
+      "sizes": [
+        {
+          "viewport": [0, 0],
+          "sizes": [
+            [320, 100],
+            [320, 50],
+            [300, 250]
+          ]
+        },
+        {
+          "viewport": [768, 0],
+          "sizes": [
+            [728, 90],
+            [320, 100],
+            [320, 50],
+            [300, 250]
+          ]
+        },
+        {
+          "viewport": [1024, 0],
+          "sizes": [
+            [728, 250],
+            [728, 90],
+            [320, 100],
+            [320, 50],
+            [300, 250]
+          ]
+        }
+      ]
+    },
+    "interstitial": {
+      "sizes": [
+        {
+          "viewport": [0, 0],
+          "sizes": [[300, 250]]
+        },
+        {
+          "viewport": [768, 0],
+          "sizes": [
+            [640, 480],
+            [300, 250]
+          ]
+        }
+      ]
+    },
+    "sticky_footer": {
+      "sizes": [[300, 250]]
+    },
+    "spark": {
+      "sizes": [[300, 250]]
+    }
+  }
+}
