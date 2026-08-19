@@ -1,8 +1,42 @@
 import './styles/styles.scss';
 
+import { InspectorControls } from '@wordpress/block-editor';
 import { registerBlockBindingsSource } from '@wordpress/blocks';
-import { __ } from '@wordpress/i18n';
+import { Notice, PanelBody } from '@wordpress/components';
 import { store as coreDataStore } from '@wordpress/core-data';
+import { addFilter } from '@wordpress/hooks';
+import { __ } from '@wordpress/i18n';
+
+import InheritTermsToggle from '../../components/InheritTermsToggle';
+
+addFilter('editor.BlockEdit', 'mediapress-config/add-query-block-controls', (BlockEdit) => (props) => {
+	const { name, attributes, setAttributes } = props;
+
+	if (name !== 'core/query') {
+		/* eslint-disable-next-line react/jsx-props-no-spreading */
+		return <BlockEdit {...props} />;
+	}
+
+	const { query } = attributes;
+
+	return (
+		<>
+			{/* eslint-disable-next-line react/jsx-props-no-spreading */}
+			<BlockEdit {...props} />
+			<InspectorControls>
+				<PanelBody title={__('Advanced Options', 'mediapress-config')} initialOpen={false}>
+					{query.inherit ? (
+						<Notice status="warning" isDismissible={false}>
+							{__('Advanced options are disabled because the query is inherited.', 'mediapress-config')}
+						</Notice>
+					) : (
+						<InheritTermsToggle attributes={attributes} setAttributes={setAttributes} />
+					)}
+				</PanelBody>
+			</InspectorControls>
+		</>
+	);
+});
 
 registerBlockBindingsSource({
 	name: 'mediapress-config/featured-content',

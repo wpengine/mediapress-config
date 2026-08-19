@@ -71,6 +71,7 @@ Custom hooks this plugin exposes for the theme, other plugins, or custom code.
 | `mediapress_config_content_only_user_roles`           | Define the user roles for which contentOnly is disabled.                           |
 | `mediapress_config_disable_content_only_mode`         | Adjust the parameters in which contentOnly is disabled.                            |
 | `mediapress_config_smart_search_meta_field_config`    | Extend the available indexable and / or configurable meta fields for Smart Search. |
+| `mediapress_config_inherit_terms_enabled`             | Disable Query Loop term inheritance from the template.                             |
 
 ### PHP
 
@@ -302,4 +303,23 @@ add_filter( 'mediapress_config_smart_search_meta_field_config', function( $meta_
 
   return $meta_field_configuration;
 } );
+```
+
+---
+
+##### `mediapress_config_inherit_terms_enabled`
+
+Filter to enable or disable Query Loop term inheritance from the template. When enabled (the default), a Query Loop block with its "Inherit terms from template" option turned on will merge the current template's taxonomy terms into its own query.
+
+**Parameters**
+
+| Name    | Type   | Description                                           |
+| ------- | ------ | ------------------------------------------------------ |
+| enabled | `bool` | Whether term inheritance is enabled. Default `true`.  |
+
+**Usage**
+
+```php
+// Disable Query Loop term inheritance from the template.
+add_filter( 'mediapress_config_inherit_terms_enabled', '__return_false' );
 ```

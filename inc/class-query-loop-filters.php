@@ -1,6 +1,7 @@
 <?php
 /**
- * Injects URL-based filter params into custom Query Loop block queries.
+ * Injects URL-based filter params and template term inheritance into
+ * custom Query Loop block queries.
  *
  * @package MediaPress_Config
  */
@@ -11,8 +12,10 @@ namespace MediaPress_Config;
 
 /**
  * Hooks into the Query Loop block render pipeline to apply namespaced
- * filter URL params (e.g. query-2-cat[], query-2-sort) to custom queries.
- * Inherit-mode and non-query blocks are left untouched.
+ * filter URL params (e.g. query-2-cat[], query-2-sort) to custom queries,
+ * and to merge in the template's taxonomy terms for blocks that opt in via
+ * the `inheritTerms` query attribute. Inherit-mode and non-query blocks are
+ * left untouched.
  */
 class Query_Loop_Filters {
 
@@ -21,6 +24,7 @@ class Query_Loop_Filters {
 	 */
 	public function __construct() {
 		add_filter( 'query_loop_block_query_vars', [ $this, 'apply_filter_params' ], 10, 2 );
+		add_filter( 'query_loop_block_query_vars', [ $this, 'inherit_terms_from_template' ], 20, 2 );
 		add_action( 'pre_get_posts', [ $this, 'apply_inherit_filters' ] );
 
 		// Hook into WP Engine Smart Search for alphabetical title sorting.
@@ -295,6 +299,44 @@ class Query_Loop_Filters {
 		}
 
 		return $clause;
+	}
+
+	/**
+	 * Adds the main query's tax query to a Query Loop block's query vars when
+	 * it has opted in to inheriting terms from the template.
+	 *
+	 * @param array     $query The query vars.
+	 * @param \WP_Block $block The block instance.
+	 *
+	 * @return array Modified query vars.
+	 */
+	public function inherit_terms_from_template( array $query, \WP_Block $block ): array {
+		if ( ! apply_filters( 'mediapress_config_inherit_terms_enabled', true ) ) {
+			return $query;
+		}
+
+		if ( ! isset( $block->context['query'] ) ) {
+			return $query;
+		}
+
+		$query_attrs = $block->context['query'];
+
+		if ( empty( $query_attrs['inheritTerms'] ) ) {
+			return $query;
+		}
+
+		global $wp_query;
+
+		$tax_query = $wp_query->tax_query->queries ?? null;
+
+		if ( empty( $tax_query ) ) {
+			return $query;
+		}
+
+		// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+		$query['tax_query'] = $tax_query;
+
+		return $query;
 	}
 
 	/**
