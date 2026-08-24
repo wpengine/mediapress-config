@@ -57,8 +57,9 @@
 .mediapress-query-filter .mediapress-query-filter__links {
   align-items: center;
   display: flex;
-  justify-content: flex-start;
+  flex-wrap: wrap;
   gap: var(--mediapress-query-filter-links-gap);
+  justify-content: flex-start;
 }
 
 .mediapress-query-filter .mediapress-query-filter__links .mediapress-query-filter__link {
