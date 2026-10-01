@@ -1,0 +1,61 @@
+{
+  "apiVersion": 3,
+  "name": "mediapress-config/query-filter-taxonomy",
+  "title": "Query Filter: Taxonomy",
+  "category": "widgets",
+  "description": "Checkbox filter for any registered taxonomy. Add multiple instances with different taxonomies selected to filter by category, tag, or custom taxonomies simultaneously.",
+  "keywords": [
+    "filter",
+    "query",
+    "taxonomy",
+    "category",
+    "tag",
+    "search"
+  ],
+  "attributes": {
+    "taxonomy": {
+      "type": "string",
+      "default": "category"
+    },
+    "showLabel": {
+      "type": "boolean",
+      "default": true
+    },
+    "label": {
+      "type": "string",
+      "default": ""
+    },
+    "includeAll": {
+      "type": "boolean",
+      "default": true
+    },
+    "termDisplayType": {
+      "type": "string",
+      "default": "checkbox"
+    }
+  },
+  "supports": {
+    "html": false,
+    "interactivity": {
+      "interactive": true,
+      "clientNavigation": true
+    },
+    "spacing": {
+      "margin": true,
+      "padding": true
+    },
+    "typography": {
+      "fontSize": true,
+      "lineHeight": true,
+      "textAlign": true
+    }
+  },
+  "usesContext": [
+    "queryId",
+    "query"
+  ],
+  "editorScript": "file:./index.js",
+  "style": "file:./style-index.css",
+  "viewScriptModule": "file:./view.js",
+  "render": "file:./render.php"
+}
