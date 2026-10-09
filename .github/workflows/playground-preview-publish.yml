@@ -1,0 +1,14 @@
+name: Playground preview publish
+
+on:
+  workflow_run:
+    workflows: ['Playground preview'] # must match the build workflow's name exactly
+    types: [completed]
+
+permissions:
+  pull-requests: write
+  actions: read
+
+jobs:
+  publish:
+    uses: wpengine/wpe-playground/.github/workflows/playground-preview-publish.yml@0e92eed34acd6b2ade884221015cd7f1d0296db4 # v1.2.0

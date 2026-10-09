@@ -1,0 +1,31 @@
+name: Playground preview
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  # mediapress-core previews install this repo's /latest build, which expires 90 days after it was built.
+  schedule:
+    - cron: '0 6 1 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    uses: wpengine/wpe-playground/.github/workflows/playground-preview-build.yml@0e92eed34acd6b2ade884221015cd7f1d0296db4 # v1.2.0
+    with:
+      php-version: '8.2'
+      node-version: '20'
+      build-command: |
+        npm ci
+        npm run build:prod
+        composer install --no-dev --no-interaction --prefer-dist --optimize-autoloader
+      # Kept out of production builds by .deployignore.
+      exclude: |
+        src
+      # This plugin only configures mediapress-core through its filters.
+      requires: |
+        wpengine/mediapress-core
