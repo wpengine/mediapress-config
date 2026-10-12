@@ -1,0 +1,31 @@
+{
+  "apiVersion": 3,
+  "name": "mediapress-config/enhanced-navigation",
+  "title": "Enhanced Navigation",
+  "category": "widgets",
+  "description": "Enhanced navigation block for displaying additional blocks within the core navigation block.",
+  "keywords": [
+    "enhanced navigation",
+    "nav",
+    "navigation"
+  ],
+  "attributes": {
+    "style": {
+      "default": {
+        "color": {
+          "background": "var:preset|color|base",
+          "text": "var:preset|color|contrast"
+        }
+      }
+    }
+  },
+  "supports": {
+    "color": true,
+    "spacing": {
+      "margin": true,
+      "padding": true
+    }
+  },
+  "editorScript": "file:./index.js",
+  "render": "file:./render.php"
+}
