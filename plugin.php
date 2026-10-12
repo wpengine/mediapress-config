@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       MediaPress Config
  * Plugin URI:        https://wpengine.com
- * Description:       Configuration plugin for MediaPress.
+ * Description:       Configuration plugin for MediaPress
  * Author:            WP Engine
  * Author URI:        https://wpengine.com
  * Version:           1.0.0
