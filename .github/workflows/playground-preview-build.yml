@@ -15,7 +15,7 @@ permissions:
 
 jobs:
   preview:
-    uses: wpengine/wpe-playground/.github/workflows/playground-preview-build.yml@0e92eed34acd6b2ade884221015cd7f1d0296db4 # v1.2.0
+    uses: wpengine/wpe-playground/.github/workflows/playground-preview-build.yml@b4cd1de9fe983db8260c9f746bd18baac9c6a0b3 # v1.3.0
     with:
       php-version: '8.2'
       node-version: '20'
