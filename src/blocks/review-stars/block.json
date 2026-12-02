@@ -15,6 +15,18 @@
 			"type": "number",
 			"default": 5,
 			"role": "content"
+		},
+		"maxStarColour": {
+			"type": "string"
+		},
+		"customMaxStarColour": {
+			"type": "string"
+		},
+		"ratingStarColour": {
+			"type": "string"
+		},
+		"customRatingStarColour": {
+			"type": "string"
 		}
 	},
 	"usesContext": ["postId"],
