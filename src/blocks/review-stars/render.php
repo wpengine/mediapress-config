@@ -12,9 +12,10 @@
  *
  * @param string|null $slug   Palette slug.
  * @param string|null $custom Custom colour value.
+ *
  * @return string Empty string when unset or invalid, so the theme default applies.
  */
-function mediapress_resolve_star_color( $slug, $custom ) {
+$mediapress_resolve_star_color = static function ( $slug, $custom ) {
 	if ( ! empty( $slug ) ) {
 		return sprintf( 'var(--wp--preset--color--%s)', sanitize_key( $slug ) );
 	}
@@ -22,7 +23,7 @@ function mediapress_resolve_star_color( $slug, $custom ) {
 		return $custom;
 	}
 	return '';
-}
+};
 
 $star_rating_value = $attributes['starRating'] ?? 3;
 $star_rating_max = $attributes['maxStarRating'] ?? 5;
@@ -37,8 +38,8 @@ if ( isset( $attributes['maxStarRating'] ) ) {
 	$extra_styles[] = sprintf( '--mediapress-review-stars-rating-max: %s;', $star_rating_max );
 }
 
-$max_colour    = mediapress_resolve_star_color( $attributes['maxStarColour'] ?? null, $attributes['customMaxStarColour'] ?? null );
-$rating_colour = mediapress_resolve_star_color( $attributes['ratingStarColour'] ?? null, $attributes['customRatingStarColour'] ?? null );
+$max_colour    = $mediapress_resolve_star_color( $attributes['maxStarColour'] ?? null, $attributes['customMaxStarColour'] ?? null );
+$rating_colour = $mediapress_resolve_star_color( $attributes['ratingStarColour'] ?? null, $attributes['customRatingStarColour'] ?? null );
 
 if ( $max_colour ) {
 	$extra_styles[] = sprintf( '--mediapress-review-stars-max-color: %s;', $max_colour );
