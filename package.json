@@ -35,6 +35,6 @@
 		"@wordpress/interactivity": "wp-6.9",
 		"@wordpress/plugins": "wp-6.8",
 		"@wordpress/prettier-config": "^4.0.0",
-		"@wordpress/scripts": "^36.0.0"
+		"@wordpress/scripts": "^37.3.0"
 	}
 }
